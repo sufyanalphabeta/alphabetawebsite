@@ -3,9 +3,6 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
-  Clock,
-  Globe,
-  Headset,
   HeartPulse,
   Landmark,
   MonitorCheck,
@@ -21,7 +18,6 @@ import {
   BrandWatermark,
   Card,
   Container,
-  CountUp,
   EmptyState,
   LinkButton,
   Marquee,
@@ -31,7 +27,6 @@ import {
   Stars,
   cx,
 } from "~/components/ui";
-import { DashboardMockup } from "~/components/DashboardMockup";
 import type {
   Client,
   Partner,
@@ -41,12 +36,17 @@ import type {
   Testimonial,
 } from "~/lib/types";
 
+interface HomePageContent {
+  hero?: { heading_ar?: string; subheading_ar?: string } | null;
+  seo_meta?: { meta_title_ar?: string; meta_description_ar?: string } | null;
+}
+
 export const Route = createFileRoute("/")({
   loader: async () => {
     const safe = async <T,>(p: Promise<{ data: T[] }>): Promise<T[]> => {
       try { return (await p).data; } catch { return []; }
     };
-    const [setting, products, clients, testimonials, partners, services] = await Promise.all([
+    const [setting, products, clients, testimonials, partners, services, homePages] = await Promise.all([
       getSingle<SiteSetting>("site-setting", { locale: "ar" }).then((r) => r.data).catch(() => null),
       safe(getCollection<SoftwareProduct>("software-products", {
         "sort[0]": "sort_order:asc",
@@ -78,8 +78,16 @@ export const Route = createFileRoute("/")({
         "filters[publishedAt][$notNull]": "true",
         "pagination[pageSize]": "4",
       })),
+      safe(getCollection<HomePageContent>("pages", {
+        locale: "ar",
+        "filters[page_type][$eq]": "home",
+        "populate[hero]": "true",
+        "populate[seo_meta]": "true",
+        "pagination[pageSize]": "1",
+        "sort[0]": "updatedAt:desc",
+      })),
     ]);
-    return { setting, products, clients, testimonials, partners, services };
+    return { setting, products, clients, testimonials, partners, services, home: homePages[0] };
   },
   component: HomePage,
 });
@@ -92,27 +100,6 @@ const SECTORS = [
   { icon: ShoppingCart, label: "نقاط البيع" },
   { icon: Users,        label: "الموارد البشرية" },
   { icon: Landmark,     label: "القطاع الحكومي" },
-] as const;
-
-const WHY_US = [
-  {
-    icon: Globe,
-    title: "عربية أولاً",
-    desc:  "واجهات عربية أصيلة مع دعم كامل لمتطلبات السوق الليبي والمعايير المحلية.",
-    gradient: "from-indigo-500 to-violet-600",
-  },
-  {
-    icon: ShieldCheck,
-    title: "أمان مؤسسي",
-    desc:  "بنية تقنية بمعايير دولية تضمن حماية البيانات وإتاحة النظام على مدار الساعة.",
-    gradient: "from-royal-500 to-indigo-600",
-  },
-  {
-    icon: Headset,
-    title: "دعم لا يتوقف",
-    desc:  "فريق دعم محلي يعرف بيئتك ويستجيب لك بالعربية — 24 ساعة، 7 أيام في الأسبوع.",
-    gradient: "from-violet-600 to-indigo-700",
-  },
 ] as const;
 
 /* ── Wave SVG divider (hero → content) ──────────────────────── */
@@ -132,38 +119,13 @@ function WaveDivider({ fill = "bg-background" }: { fill?: string }) {
   );
 }
 
-/* ── Gradient stat card ──────────────────────────────────────── */
-function GradientStatCard({
-  icon: Icon,
-  value,
-  label,
-  delay = 0,
-}: {
-  icon: React.ElementType;
-  value: React.ReactNode;
-  label: string;
-  delay?: number;
-}) {
-  return (
-    <Reveal delay={delay}>
-      <div className="group flex flex-col items-center gap-3 rounded-2xl bg-card p-6 text-center shadow-[0_4px_24px_rgb(99_102_241/0.08)] ring-1 ring-indigo-100/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgb(99_102_241/0.15)]">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl icon-gradient text-white shadow-glow-brand">
-          <Icon size={22} />
-        </div>
-        <p className="text-3xl font-extrabold tracking-tight text-slate-800 sm:text-4xl">{value}</p>
-        <p className="text-sm text-slate-500">{label}</p>
-      </div>
-    </Reveal>
-  );
-}
-
 /* ── Component ─────────────────────────────────────────────── */
 function HomePage() {
-  const { setting, products, clients, testimonials, partners, services } = Route.useLoaderData();
+  const { setting, products, clients, testimonials, partners, services, home } = Route.useLoaderData();
 
   useSeo({
-    title:       `${setting?.site_name_ar ?? "ألفا بيتا"} | أنظمة برمجية للمؤسسات`,
-    description: setting?.tagline_ar ?? "شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات",
+    title:       home?.seo_meta?.meta_title_ar || `${setting?.site_name_ar ?? "ألفا بيتا"} | أنظمة برمجية للمؤسسات`,
+    description: home?.seo_meta?.meta_description_ar || setting?.tagline_ar || "شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات",
   });
 
   const featured     = products.filter((p) => p.is_featured).slice(0, 3);
@@ -205,21 +167,12 @@ function HomePage() {
 
               {/* H1 with gradient accent */}
               <h1 className="text-[2.8rem] font-extrabold leading-[1.15] tracking-tight sm:text-[3.75rem] sm:leading-[1.08]">
-                {setting?.tagline_ar ? (
-                  setting.tagline_ar
-                ) : (
-                  <>
-                    نصنع البرمجيات،
-                    <br />
-                    <span className="text-gradient-brand">نبني المستقبل</span>
-                  </>
-                )}
+                {home?.hero?.heading_ar || setting?.tagline_ar || "أنظمة ألفا بيتا للمؤسسات"}
               </h1>
 
               {/* Subtitle */}
               <p className="mt-5 max-w-lg text-[1.05rem] leading-[1.75] text-white/70">
-                أنظمة مؤسسية متكاملة للتأمين والرعاية الصحية وتخطيط موارد المؤسسات —
-                مصممة للسوق الليبي بمعايير عالمية ودعم عربي كامل.
+                {home?.hero?.subheading_ar || "استعرض الأنظمة حسب مجال عملك، واختر البرنامج الذي تود أن يشرحه لك فريق ألفا بيتا."}
               </p>
 
               {/* Sector chips */}
@@ -251,37 +204,15 @@ function HomePage() {
                 </LinkButton>
               </div>
 
-              {/* Mini stats */}
-              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
-                {[
-                  { val: "+10",  lbl: "سنوات خبرة" },
-                  { val: "+50",  lbl: "مؤسسة تثق بنا" },
-                  { val: "24/7", lbl: "دعم فني" },
-                ].map(({ val, lbl }) => (
-                  <div key={lbl}>
-                    <p className="text-gradient-brand text-2xl font-extrabold">{val}</p>
-                    <p className="mt-0.5 text-xs text-white/55">{lbl}</p>
-                  </div>
-                ))}
-              </div>
             </div>
 
-            {/* ── Dashboard mockup ── */}
-            <div
-              className="animate-fade-up relative hidden sm:block"
-              style={{ animationDelay: "180ms" }}
-            >
-              <div className="pointer-events-none absolute -inset-8 rounded-[3rem] bg-indigo-600/25 blur-3xl" />
-              <div className="glass-premium relative rounded-3xl p-3 shadow-glow-brand">
-                <DashboardMockup />
-              </div>
-              {heroProducts.map((p, i) => (
+            <div className="grid gap-3">
+              {heroProducts.map((p) => (
                 <Link
                   key={p.id}
                   to="/software/$slug"
                   params={{ slug: p.slug }}
-                  style={{ bottom: `${i * 62 + 20}px` }}
-                  className="glass-premium absolute -start-6 flex items-center gap-3 rounded-xl px-4 py-2.5 transition-all duration-200 hover:bg-white/15"
+                  className="glass-premium flex items-center gap-3 rounded-xl px-4 py-2.5 transition-all duration-200 hover:bg-white/15"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/15">
                     {p.logo ? (
@@ -326,20 +257,6 @@ function HomePage() {
 
         {/* Wave divider */}
         <WaveDivider />
-      </section>
-
-      {/* ══════════════════════════════════════════════════════
-          STATS — Gradient icon cards
-      ══════════════════════════════════════════════════════ */}
-      <section className="bg-indigo-50/40 py-16 sm:py-20">
-        <Container>
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-            <GradientStatCard icon={Clock}        value={<CountUp end={10} prefix="+" />}                    label="سنوات خبرة متراكمة" delay={0}   />
-            <GradientStatCard icon={Building2}    value={<CountUp end={50} prefix="+" />}                    label="مؤسسة تثق بأنظمتنا" delay={70}  />
-            <GradientStatCard icon={MonitorCheck} value={<CountUp end={products.length || 8} suffix="+" />}  label="نظام مؤسسي متكامل"  delay={140} />
-            <GradientStatCard icon={Headset}      value={<>24/7</>}                                          label="دعم فني لا يتوقف"    delay={210} />
-          </div>
-        </Container>
       </section>
 
       {/* ══════════════════════════════════════════════════════
@@ -401,45 +318,6 @@ function HomePage() {
           </LinkButton>
         </div>
       </Section>
-
-      {/* ══════════════════════════════════════════════════════
-          WHY ALPHABETA — Dark gradient section (Divi-style)
-      ══════════════════════════════════════════════════════ */}
-      <section className="bg-brand-dark relative overflow-hidden py-20 text-white sm:py-24">
-        <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-50" />
-        <BrandWatermark className="-end-20 -bottom-32 h-96 w-96 opacity-[0.05]" />
-        <Container className="relative">
-          <div className="mb-14 text-center">
-            <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-indigo-300">
-              <span className="inline-block h-px w-8 rounded-full bg-indigo-400" />
-              لماذا ألفا بيتا
-              <span className="inline-block h-px w-8 rounded-full bg-indigo-400" />
-            </p>
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              بنينا ثقتنا{" "}
-              <span className="text-gradient-brand">بالنتائج لا بالوعود</span>
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-base text-white/65">
-              منذ أكثر من عقد، نشارك المؤسسات الليبية في رحلة التحول الرقمي بكل خطوة
-            </p>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-3">
-            {WHY_US.map(({ icon: Icon, title, desc, gradient }, i) => (
-              <Reveal key={title} delay={i * 100}>
-                <div className="card-glass-dark flex flex-col gap-5 p-8">
-                  <div className={cx("flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-white", gradient)}>
-                    <Icon size={22} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-white">{title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/65">{desc}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
 
       {/* ══════════════════════════════════════════════════════
           SERVICES (conditional)
@@ -569,9 +447,7 @@ function HomePage() {
               تواصل مع المبيعات
             </LinkButton>
           </div>
-          <p className="mt-5 text-sm text-white/40">
-            يرد عليك فريقنا خلال 24 ساعة · بدون أي التزام مسبق
-          </p>
+
         </Container>
       </section>
 

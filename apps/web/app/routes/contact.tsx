@@ -61,33 +61,39 @@ function ContactPage() {
       <Container className="grid max-w-5xl gap-8 py-14 lg:grid-cols-5">
         {/* Contact info */}
         <div className="space-y-4 lg:col-span-2">
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
-              <Phone size={19} className="text-primary-600" />
-            </span>
-            <div>
-              <p className="text-xs text-slate-400">الهاتف</p>
-              <p dir="ltr" className="font-bold text-primary-900">{setting?.phone_primary ?? "+218 91 000 0000"}</p>
-            </div>
-          </Card>
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
-              <Mail size={19} className="text-primary-600" />
-            </span>
-            <div>
-              <p className="text-xs text-slate-400">البريد الإلكتروني</p>
-              <p dir="ltr" className="font-bold text-primary-900">{setting?.primary_email ?? "info@alphabeta.ly"}</p>
-            </div>
-          </Card>
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
-              <MapPin size={19} className="text-primary-600" />
-            </span>
-            <div>
-              <p className="text-xs text-slate-400">المقر الرئيسي</p>
-              <p className="font-bold text-primary-900">طرابلس، ليبيا</p>
-            </div>
-          </Card>
+          {setting?.phone_primary && (
+            <Card className="flex items-center gap-4 p-5">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
+                <Phone size={19} className="text-primary-600" />
+              </span>
+              <div>
+                <p className="text-xs text-slate-400">الهاتف</p>
+                <p dir="ltr" className="font-bold text-primary-900">{setting.phone_primary}</p>
+              </div>
+            </Card>
+          )}
+          {setting?.primary_email && (
+            <Card className="flex items-center gap-4 p-5">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
+                <Mail size={19} className="text-primary-600" />
+              </span>
+              <div>
+                <p className="text-xs text-slate-400">البريد الإلكتروني</p>
+                <p dir="ltr" className="font-bold text-primary-900">{setting.primary_email}</p>
+              </div>
+            </Card>
+          )}
+          {setting?.address_ar && (
+            <Card className="flex items-center gap-4 p-5">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
+                <MapPin size={19} className="text-primary-600" />
+              </span>
+              <div>
+                <p className="text-xs text-slate-400">المقر الرئيسي</p>
+                <p className="font-bold text-primary-900">{setting.address_ar}</p>
+              </div>
+            </Card>
+          )}
         </div>
 
         {/* Form */}

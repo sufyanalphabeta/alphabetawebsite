@@ -18,7 +18,6 @@ import { getCollection, mediaUrl } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
 import { formatFileSize, formatDate, LANGUAGE_LABEL, fileExtBadge } from "~/lib/format";
 import { Badge, BrandWatermark, BrowserFrame, buttonClass, Card, Container, cx, LinkButton, Reveal, SectionHeading } from "~/components/ui";
-import { DashboardMockup, mockupFor } from "~/components/DashboardMockup";
 import { ModulesDiagram } from "~/components/ModulesDiagram";
 import type {
   BlocksNode,
@@ -77,7 +76,15 @@ export const Route = createFileRoute("/software_/$slug")({
       }).then((r) => r.data).catch(() => [] as SupportArticle[]),
     ]);
 
-    return { product, downloadItems, supportArticles };
+    // Bootstrap media uses the product slug and a numbered SVG; keep real gallery uploads.
+    const screenshots = (product.screenshots ?? []).filter((image) => {
+      const name = image.name ?? "";
+      return ![1, 2, 3].some((number) =>
+        name === `${product.slug}-screen-${number}.svg` ||
+        name === `${product.slug}-screenshot-${number}.svg`
+      );
+    });
+    return { product: { ...product, screenshots }, downloadItems, supportArticles };
   },
   notFoundComponent: () => (
     <main className="mx-auto max-w-2xl px-6 py-24 text-center">
@@ -256,7 +263,6 @@ function ProductDetailPage() {
       operatingSystem:     "Web",
       url:                 pageUrl,
       ...(ogImage ? { image: ogImage } : {}),
-      offers: { "@type": "Offer", price: "0", priceCurrency: "LYD", availability: "https://schema.org/InStock" },
       provider: { "@type": "Organization", name: "AlphaBeta", url: siteUrl },
     },
   });
@@ -264,7 +270,7 @@ function ProductDetailPage() {
   const features  = [...(product.features ?? [])].sort((a, b) => a.sort_order - b.sort_order);
   const modules   = [...(product.modules ?? [])].sort((a, b) => a.sort_order - b.sort_order);
   const faqs      = [...(product.faqs ?? [])].sort((a, b) => a.sort_order - b.sort_order);
-  const related   = product.related_products ?? [];
+  const related   = (product.related_products ?? []).filter((item) => item.slug !== product.slug);
   const clients   = product.clients ?? [];
   const stories   = [...(product.success_stories ?? [])].sort((a, b) => a.sort_order - b.sort_order);
   const metrics   = stories.flatMap((s) => s.metrics ?? []).sort((a, b) => a.sort_order - b.sort_order);
@@ -334,12 +340,10 @@ function ProductDetailPage() {
             </div>
           </div>
 
-          {/* System-specific dashboard mockup */}
-          <div className="mt-12 hidden lg:block">
-            <div className="glass mx-auto max-w-4xl rounded-3xl p-3">
-              <DashboardMockup config={mockupFor(product.slug)} />
-            </div>
-          </div>
+          {product.main_image && (
+            <img src={mediaUrl(product.main_image.url) ?? ""} alt={product.main_image.alternativeText ?? product.name_ar}
+              className="mx-auto mt-12 max-h-[32rem] max-w-full rounded-3xl object-contain" />
+          )}
         </Container>
       </section>
 

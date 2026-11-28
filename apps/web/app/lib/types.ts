@@ -15,6 +15,7 @@ export interface StrapiSingleResponse<T> {
 }
 
 export interface StrapiImage {
+  name?: string;
   id: number;
   url: string;
   alternativeText: string | null;
@@ -28,6 +29,7 @@ export interface SiteSetting {
   site_name_en: string;
   tagline_ar: string | null;
   tagline_en: string | null;
+  address_ar: string | null;
   phone_primary: string | null;
   primary_email: string | null;
   default_locale: "ar" | "en";

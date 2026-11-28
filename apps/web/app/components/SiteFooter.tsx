@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, MapPin, Phone } from "lucide-react";
 import { LogoWordmark } from "~/components/Logo";
 
 const COLUMNS: Array<{ title: string; links: Array<{ label: string; to: string }> }> = [
@@ -47,18 +46,9 @@ export function SiteFooter() {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
             شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات — نصنع البرمجيات، نبني المستقبل.
           </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-white/55">
-            <li className="flex items-center gap-2.5">
-              <MapPin size={15} className="text-indigo-400" /> طرابلس، ليبيا
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Phone size={15} className="text-indigo-400" />
-              <span dir="ltr">+218 91 000 0000</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Mail size={15} className="text-indigo-400" /> info@alphabeta.ly
-            </li>
-          </ul>
+          <Link to="/contact" className="mt-6 inline-block text-sm text-white/75 hover:text-white">
+            عنوان الشركة ووسائل التواصل
+          </Link>
         </div>
 
         {COLUMNS.map((col) => (

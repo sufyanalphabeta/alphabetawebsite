@@ -322,7 +322,7 @@ export interface SharedVideoItem extends Struct.ComponentSchema {
 }
 
 declare module '@strapi/strapi' {
-  export module Public {
+  export namespace Public {
     export interface ComponentSchemas {
       'sections.contact-form-block': SectionsContactFormBlock;
       'sections.cta-block': SectionsCtaBlock;

@@ -10,16 +10,16 @@ export function cx(...parts: Array<string | false | null | undefined>) {
 /* ── Layout ─────────────────────────────────────────────────── */
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("mx-auto w-full max-w-7xl px-5 sm:px-8", className)}>{children}</div>;
+  return <div className={cx("mx-auto w-full max-w-[1320px] px-5 sm:px-8", className)}>{children}</div>;
 }
 
 export type SectionTone = "white" | "muted" | "dark" | "brand";
 
 const SECTION_TONE: Record<SectionTone, string> = {
   white: "bg-card",
-  muted: "bg-indigo-50/30",           /* subtle indigo tint — replaces plain gray */
-  dark:  "bg-brand-dark text-white",  /* deep violet-indigo gradient */
-  brand: "bg-hero-v2 text-white",     /* full deep space gradient */
+  muted: "bg-surface",
+  dark:  "bg-brand-dark text-white",
+  brand: "bg-hero text-white",
 };
 
 export function Section({
@@ -58,9 +58,9 @@ export function SectionHeading({
       {eyebrow && (
         <p className={cx(
           "mb-3 inline-flex items-center gap-2 text-sm font-semibold tracking-wide",
-          dark ? "text-indigo-300" : "text-indigo-600"
+          dark ? "text-cyan-300" : "text-primary-700"
         )}>
-          <span className={cx("inline-block h-1 w-5 rounded-full", dark ? "bg-indigo-300" : "bg-indigo-500")} />
+          <span className={cx("inline-block h-1 w-5 rounded-full", dark ? "bg-cyan-300" : "bg-primary-600")} />
           {eyebrow}
         </p>
       )}
@@ -146,7 +146,7 @@ export function Badge({
   );
 }
 
-/* The default card now uses card-v2 — gradient top accent + indigo hover glow */
+/* Shared card surface with the AlfaBeta border and shadow tokens. */
 export const CARD = "card-v2";
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
@@ -199,7 +199,7 @@ export function Reveal({
     <div
       ref={ref}
       style={inView && delay ? { animationDelay: `${delay}ms` } : undefined}
-      className={cx(inView ? "animate-fade-up" : "opacity-0", className)}
+      className={cx(inView && "animate-fade-up", className)}
     >
       {children}
     </div>
@@ -268,7 +268,7 @@ export function BrowserFrame({
         <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
         <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
         <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-        <span className="mx-auto flex items-center rounded-md bg-card px-4 py-0.5 text-[0.65rem] text-slate-400 ring-1 ring-slate-200">
+        <span className="mx-auto flex items-center rounded-md bg-card px-4 py-0.5 text-[0.65rem] text-slate-500 ring-1 ring-slate-200">
           {url}
         </span>
       </div>
@@ -324,26 +324,38 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="bg-hero-v2 relative overflow-hidden py-20 text-white sm:py-28">
-      <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-60" />
-      {/* Decorative orbs */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -start-20 top-1/3 h-64 w-64 rounded-full bg-indigo-600/15 blur-3xl" />
-        <div className="absolute -end-16 bottom-0 h-56 w-56 rounded-full bg-violet-600/12 blur-3xl" />
-      </div>
-      <BrandWatermark className="-end-16 -bottom-28 h-96 w-96 opacity-[0.06]" />
-      <Container className="relative animate-fade-up">
+    <section className="ab-page-hero">
+      <Container className="py-9 sm:py-12">
         {titleEn && (
-          <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-indigo-300">
-            <span className="inline-block h-0.5 w-5 rounded-full bg-indigo-400" />
+          <p className="ab-page-eyebrow">
             {titleEn}
           </p>
         )}
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl sm:leading-[1.12]">{title}</h1>
+        <h1 className="ab-page-title">{title}</h1>
         {subtitle && (
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/75">{subtitle}</p>
+          <p className="ab-page-lead">{subtitle}</p>
         )}
-        {children}
+        {children && <div className="ab-page-hero-extra">{children}</div>}
+      </Container>
+    </section>
+  );
+}
+
+export function CorporatePageHero({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <section className="ab-page-hero">
+      <Container className="py-9 sm:py-12">
+        <p className="ab-page-eyebrow">{eyebrow}</p>
+        <h1 className="ab-page-title">{title}</h1>
+        {description && <p className="ab-page-lead">{description}</p>}
       </Container>
     </section>
   );
@@ -354,12 +366,12 @@ export function PageHero({
 export function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center gap-4 py-20 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-400">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-500">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-7 w-7" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
         </svg>
       </span>
-      <p className="text-base text-slate-400">{message}</p>
+      <p className="text-base text-slate-500">{message}</p>
     </div>
   );
 }

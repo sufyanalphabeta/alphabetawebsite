@@ -1,0 +1,151 @@
+﻿{
+    "build":  "Final production Docker image",
+    "targets":  {
+                    "desktopPerformance":  90,
+                    "mobilePerformance":  85,
+                    "lcpMs":  2500,
+                    "cls":  0.1,
+                    "bestPractices":  95,
+                    "accessibility":  95,
+                    "seo":  95
+                },
+    "generatedAt":  "2026-12-02T10:59:46.7296413Z",
+    "baseUrl":  "http://localhost:8094",
+    "reports":  [
+                    {
+                        "source":  "contact-desktop.json",
+                        "bestPractices":  100,
+                        "performance":  97,
+                        "totalBlockingTimeMs":  102,
+                        "lcpMs":  889,
+                        "cls":  0.000,
+                        "accessibility":  96,
+                        "name":  "contact-desktop",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "contact-mobile.json",
+                        "bestPractices":  100,
+                        "performance":  63,
+                        "totalBlockingTimeMs":  558,
+                        "lcpMs":  4030,
+                        "cls":  0.000,
+                        "accessibility":  96,
+                        "name":  "contact-mobile",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "erp-desktop.json",
+                        "bestPractices":  100,
+                        "performance":  89,
+                        "totalBlockingTimeMs":  126,
+                        "lcpMs":  1503,
+                        "cls":  0.003,
+                        "accessibility":  96,
+                        "name":  "erp-desktop",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "erp-mobile.json",
+                        "bestPractices":  100,
+                        "performance":  28,
+                        "totalBlockingTimeMs":  2498,
+                        "lcpMs":  10126,
+                        "cls":  0.006,
+                        "accessibility":  96,
+                        "name":  "erp-mobile",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "home-desktop-recheck.json",
+                        "bestPractices":  100,
+                        "performance":  47,
+                        "totalBlockingTimeMs":  568,
+                        "lcpMs":  2632,
+                        "cls":  0.002,
+                        "accessibility":  97,
+                        "name":  "home-desktop-recheck",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "home-desktop.json",
+                        "bestPractices":  100,
+                        "performance":  56,
+                        "totalBlockingTimeMs":  617,
+                        "lcpMs":  1978,
+                        "cls":  0.002,
+                        "accessibility":  97,
+                        "name":  "home-desktop",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "home-mobile-recheck.json",
+                        "bestPractices":  100,
+                        "performance":  47,
+                        "totalBlockingTimeMs":  652,
+                        "lcpMs":  7970,
+                        "cls":  0.088,
+                        "accessibility":  97,
+                        "name":  "home-mobile-recheck",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "home-mobile.json",
+                        "bestPractices":  100,
+                        "performance":  33,
+                        "totalBlockingTimeMs":  3898,
+                        "lcpMs":  8575,
+                        "cls":  0.088,
+                        "accessibility":  97,
+                        "name":  "home-mobile",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "restaurant-desktop.json",
+                        "bestPractices":  100,
+                        "performance":  58,
+                        "totalBlockingTimeMs":  507,
+                        "lcpMs":  2095,
+                        "cls":  0.000,
+                        "accessibility":  96,
+                        "name":  "restaurant-desktop",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "restaurant-mobile.json",
+                        "bestPractices":  100,
+                        "performance":  31,
+                        "totalBlockingTimeMs":  2217,
+                        "lcpMs":  9639,
+                        "cls":  0.001,
+                        "accessibility":  96,
+                        "name":  "restaurant-mobile",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "software-desktop.json",
+                        "bestPractices":  100,
+                        "performance":  71,
+                        "totalBlockingTimeMs":  74,
+                        "lcpMs":  2967,
+                        "cls":  0.003,
+                        "accessibility":  96,
+                        "name":  "software-desktop",
+                        "seo":  100
+                    },
+                    {
+                        "source":  "software-mobile.json",
+                        "bestPractices":  100,
+                        "performance":  42,
+                        "totalBlockingTimeMs":  2025,
+                        "lcpMs":  7776,
+                        "cls":  0.000,
+                        "accessibility":  96,
+                        "name":  "software-mobile",
+                        "seo":  100
+                    }
+                ],
+    "notes":  [
+                  "Recheck runs show substantial Lighthouse performance variance on an identical production build; all mobile runs still miss the performance and LCP targets."
+              ]
+}

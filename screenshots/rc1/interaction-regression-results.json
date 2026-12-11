@@ -1,0 +1,45 @@
+{
+  "base": "http://localhost:8093",
+  "checks": [
+    {
+      "name": "desktop-mega-menu",
+      "passed": true
+    },
+    {
+      "name": "software-category-filter",
+      "passed": true,
+      "allCount": 7,
+      "filteredCount": 1,
+      "pressed": "true"
+    },
+    {
+      "name": "light-dark-toggle",
+      "passed": true
+    },
+    {
+      "name": "mobile-navigation",
+      "passed": true
+    },
+    {
+      "name": "reduced-motion-preference",
+      "passed": true
+    }
+  ],
+  "mockedSubmissions": [
+    {
+      "route": "/contact",
+      "intercepted": 1,
+      "success": true
+    },
+    {
+      "route": "/request-demo",
+      "intercepted": 1,
+      "success": true
+    },
+    {
+      "route": "/request-quote",
+      "intercepted": 1,
+      "success": true
+    }
+  ]
+}

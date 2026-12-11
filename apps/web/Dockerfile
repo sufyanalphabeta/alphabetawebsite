@@ -1,7 +1,7 @@
 # ── Stage 1: build ──────────────────────────────────────────────────────────
 FROM node:22-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@11.9.0 --activate
 
 WORKDIR /app
 
@@ -20,9 +20,14 @@ WORKDIR /app/apps/web
 ARG VITE_STRAPI_URL=http://localhost:1337
 ARG VITE_CDN_URL=http://localhost:1337
 ARG VITE_PUBLIC_URL=http://localhost:3000
+# AlfaBeta Commerce (external platform). Leave empty until the URL is live and verified.
+ARG VITE_COMMERCE_PUBLIC_URL=
+ARG VITE_COMMERCE_SIGNUP_URL=
 ENV VITE_STRAPI_URL=$VITE_STRAPI_URL
 ENV VITE_CDN_URL=$VITE_CDN_URL
 ENV VITE_PUBLIC_URL=$VITE_PUBLIC_URL
+ENV VITE_COMMERCE_PUBLIC_URL=$VITE_COMMERCE_PUBLIC_URL
+ENV VITE_COMMERCE_SIGNUP_URL=$VITE_COMMERCE_SIGNUP_URL
 
 RUN pnpm build
 

@@ -2,96 +2,69 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { cx, LinkButton } from "~/components/ui";
-import { LogoWordmark } from "~/components/Logo";
 import { ThemeToggle } from "~/components/ThemeToggle";
+import { useProductNavLinks, type ProductNavLink } from "~/lib/navigation";
 
-interface NavLeaf {
-  label: string;
-  to: string;
-}
-interface NavGroup {
-  label: string;
-  items: NavLeaf[];
-}
+interface NavLeaf { label: string; to: string; description?: string }
+interface NavGroup { label: string; items: NavLeaf[]; featured?: NavLeaf }
 type NavEntry = NavLeaf | NavGroup;
 
 const NAV: NavEntry[] = [
   {
-    label: "المنتجات",
-    items: [
-      { label: "نظام إدارة التأمين",        to: "/software/insurance-management-system" },
-      { label: "نظام الإدارة الطبية",        to: "/software/medical-management-system" },
-      { label: "نظام تخطيط موارد المؤسسات", to: "/software/erp-system" },
-      { label: "جميع الأنظمة ←",            to: "/software" },
-    ],
+    label: "البرمجيات",
+    featured: { label: "استعرض محفظة AlfaBeta", to: "/software", description: "جميع الأنظمة حسب النشاط" },
+    items: [], // filled from Strapi via useProductNavLinks
   },
-  { label: "الخدمات",  to: "/services" },
+  { label: "الخدمات", to: "/services" },
   { label: "القطاعات", to: "/industries" },
-  {
-    label: "الشركة",
-    items: [
-      { label: "من نحن",       to: "/about" },
-      { label: "عملاؤنا",      to: "/clients" },
-      { label: "شركاؤنا",      to: "/partners" },
-      { label: "قصص النجاح",   to: "/success-stories" },
-      { label: "آراء العملاء", to: "/testimonials" },
-    ],
-  },
-  {
-    label: "الموارد",
-    items: [
-      { label: "مركز الدعم",      to: "/support" },
-      { label: "مركز التحميلات",  to: "/downloads" },
-      { label: "الأسئلة الشائعة", to: "/faq" },
-    ],
-  },
+  { label: "من نحن", to: "/about" },
+  { label: "تواصل معنا", to: "/contact" },
 ];
 
-function isGroup(entry: NavEntry): entry is NavGroup {
-  return "items" in entry;
-}
+function isGroup(entry: NavEntry): entry is NavGroup { return "items" in entry; }
 
-function DesktopDropdown({ group }: { group: NavGroup }) {
+function DesktopMegaMenu({ group, items, pathname, onWarm }: { group: NavGroup; items: ProductNavLink[]; pathname: string; onWarm: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const active = pathname.startsWith("/software");
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    const closeOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
     };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    const closeEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); buttonRef.current?.focus(); }
+    };
+    document.addEventListener("mousedown", closeOutside);
+    document.addEventListener("keydown", closeEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOutside);
+      document.removeEventListener("keydown", closeEscape);
+    };
   }, [open]);
 
   return (
-    <div ref={ref} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={cx(
-          "flex items-center gap-1 rounded-md px-3 py-2 text-[0.95rem] font-medium transition-colors",
-          open ? "text-primary-700" : "text-slate-600 hover:text-primary-700",
-        )}
-        aria-expanded={open}
-      >
-        {group.label}
-        <ChevronDown size={15} className={cx("transition-transform", open && "rotate-180")} />
+    <div ref={ref} className="static">
+      <button ref={buttonRef} type="button" onClick={() => setOpen((value) => !value)} onPointerEnter={onWarm} onFocus={onWarm}
+        className={cx("d06-nav-link", (active || open) && "is-active")} aria-expanded={open} aria-haspopup="true">
+        {group.label}<ChevronDown size={15} className={cx("transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="absolute end-0 top-full z-50 w-64 pt-2">
-          <div className="overflow-hidden rounded-xl border border-slate-100 bg-card py-2 shadow-card-hover">
-            {group.items.map((item) => (
-              <Link
-                key={item.to + item.label}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="block px-4 py-2.5 text-sm text-slate-600 transition-colors hover:bg-primary-50 hover:text-primary-800"
-              >
-                {item.label}
+        <div className="d06-mega-menu">
+          <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((item) => (
+              <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="d06-mega-item">
+                <span>{item.label}</span>{item.description && <small>{item.description}</small>}
               </Link>
             ))}
           </div>
+          {group.featured && (
+            <Link to={group.featured.to} onClick={() => setOpen(false)} className="d06-mega-footer">
+              <span><b>{group.featured.label}</b><small>{group.featured.description}</small></span><span aria-hidden="true">←</span>
+            </Link>
+          )}
         </div>
       )}
     </div>
@@ -101,109 +74,88 @@ function DesktopDropdown({ group }: { group: NavGroup }) {
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [warm, setWarm] = useState(false);
+  const productLinks = useProductNavLinks(warm || mobileOpen);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mobile menu on navigation
-  useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKeyDown); document.body.style.overflow = ""; };
+  }, [mobileOpen]);
 
   return (
-    <header
-      className={cx(
-        "sticky top-0 z-50 border-b bg-card/95 backdrop-blur transition-shadow",
-        scrolled ? "border-slate-200 shadow-sm" : "border-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-5 sm:px-8">
-        {/* Logo */}
-        <Link to="/" aria-label="ألفا بيتا — الرئيسية">
-          <LogoWordmark />
-        </Link>
-
-        {/* Desktop nav */}
-        <nav className="ms-6 hidden items-center gap-1 lg:flex">
-          {NAV.map((entry) =>
-            isGroup(entry) ? (
-              <DesktopDropdown key={entry.label} group={entry} />
-            ) : (
-              <Link
-                key={entry.to}
-                to={entry.to}
-                className="rounded-md px-3 py-2 text-[0.95rem] font-medium text-slate-600 transition-colors hover:text-primary-700"
-                activeProps={{ className: "rounded-md px-3 py-2 text-[0.95rem] font-semibold text-primary-700" }}
-              >
-                {entry.label}
-              </Link>
-            ),
-          )}
-        </nav>
-
-        <div className="ms-auto hidden items-center gap-3 lg:flex">
-          <Link to="/contact" className="text-[0.95rem] font-medium text-slate-600 transition-colors hover:text-primary-700">
-            تواصل معنا
-          </Link>
-          <ThemeToggle />
-          <LinkButton to="/request-demo" variant="primary" size="sm">
-            اطلب عرضاً توضيحياً
-          </LinkButton>
-        </div>
-
-        {/* Mobile controls */}
-        <div className="ms-auto flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="rounded-md p-2 text-primary-800"
-            aria-label={mobileOpen ? "إغلاق القائمة" : "فتح القائمة"}
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+    <>
+      <div className="d06-topbar">
+        <div className="mx-auto flex h-9 w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
+          <p>شركة برمجيات ليبية تخدم المؤسسات وفرق العمل</p>
+          <div className="hidden items-center gap-5 sm:flex">
+            <Link to="/support">مركز الدعم</Link>
+            <Link to="/downloads">التحميلات</Link>
+            <Link to="/commerce">AlfaBeta Commerce</Link>
+          </div>
         </div>
       </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <nav className="border-t border-slate-100 bg-card px-5 pb-6 pt-2 shadow-card lg:hidden">
-          {NAV.map((entry) =>
-            isGroup(entry) ? (
-              <details key={entry.label} className="border-b border-slate-100">
-                <summary className="flex cursor-pointer items-center justify-between py-3.5 text-base font-semibold text-slate-700">
-                  {entry.label}
-                  <ChevronDown size={16} className="text-slate-400 shrink-0 transition-transform [[open]_&]:rotate-180" />
-                </summary>
-                <div className="pb-3 ps-3">
-                  {entry.items.map((item) => (
-                    <Link key={item.to + item.label} to={item.to} className="block py-2.5 text-sm font-medium text-slate-500 hover:text-primary-700">
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </details>
-            ) : (
-              <Link
-                key={entry.to}
-                to={entry.to}
-                className="block border-b border-slate-100 py-3.5 text-base font-semibold text-slate-700 hover:text-primary-700"
-              >
-                {entry.label}
-              </Link>
-            ),
-          )}
-          <Link to="/contact" className="block border-b border-slate-100 py-3.5 text-base font-semibold text-slate-700 hover:text-primary-700">
-            تواصل معنا
+      <header className={cx("d06-header", scrolled && "is-scrolled") }>
+        <div className="relative mx-auto flex h-[4.75rem] w-full max-w-[1320px] items-center gap-3 px-5 sm:px-8">
+          <Link to="/" aria-label="ألفا بيتا — الرئيسية" className="shrink-0">
+            <img
+              className="d06-header-logo"
+              src="/brand/alfabeta-logo-256.webp"
+              srcSet="/brand/alfabeta-logo-256.webp 256w, /brand/alfabeta-logo-320.webp 320w, /brand/alfabeta-logo-480.webp 480w"
+              sizes="(min-width: 640px) 10.5rem, 35vw"
+              alt=""
+              width="480"
+              height="169"
+              fetchPriority="high"
+            />
           </Link>
-          <LinkButton to="/request-demo" variant="primary" size="md" className="mt-4 w-full">
-            اطلب عرضاً توضيحياً
-          </LinkButton>
-        </nav>
-      )}
-    </header>
+          <nav className="ms-8 hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
+            {NAV.map((entry) => isGroup(entry) ? (
+              <DesktopMegaMenu key={entry.label} group={entry} items={productLinks} pathname={pathname} onWarm={() => setWarm(true)} />
+            ) : (
+              <Link key={entry.to} to={entry.to} className="d06-nav-link" activeProps={{ className: "d06-nav-link is-active" }}>{entry.label}</Link>
+            ))}
+          </nav>
+          <div className="ms-auto hidden items-center gap-3 lg:flex">
+            <ThemeToggle />
+            <LinkButton to="/request-demo" variant="primary" size="sm" className="d06-primary-action">اطلب عرضاً توضيحياً</LinkButton>
+          </div>
+          <div className="ms-auto flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            <button type="button" onClick={() => setMobileOpen((value) => !value)} className="d06-menu-button"
+              aria-label={mobileOpen ? "إغلاق القائمة" : "فتح القائمة"} aria-expanded={mobileOpen} aria-controls="mobile-navigation">
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+        {mobileOpen && (
+          <nav id="mobile-navigation" className="d06-mobile-nav" aria-label="التنقل على الهاتف">
+            <div className="mx-auto max-h-[calc(100vh-7rem)] max-w-[1320px] overflow-y-auto px-5 pb-8 sm:px-8">
+              {NAV.map((entry) => isGroup(entry) ? (
+                <details key={entry.label} className="border-b border-slate-200">
+                  <summary>{entry.label}<ChevronDown size={17} /></summary>
+                  <div className="grid gap-1 pb-4 ps-3">
+                    {productLinks.map((item) => <Link key={item.to} to={item.to} className="py-2.5 text-sm font-medium text-slate-600">{item.label}</Link>)}
+                    <Link to="/software" className="py-2.5 text-sm font-bold text-primary-700">كل الأنظمة ←</Link>
+                  </div>
+                </details>
+              ) : <Link key={entry.to} to={entry.to} className="d06-mobile-link">{entry.label}</Link>)}
+              <Link to="/commerce" className="d06-mobile-link">AlfaBeta Commerce</Link>
+              <LinkButton to="/request-demo" variant="primary" size="md" className="mt-6 w-full">اطلب عرضاً توضيحياً</LinkButton>
+            </div>
+          </nav>
+        )}
+      </header>
+    </>
   );
 }

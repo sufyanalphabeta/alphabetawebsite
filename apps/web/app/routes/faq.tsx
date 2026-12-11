@@ -45,7 +45,7 @@ function FaqEntry({ item }: { item: FaqItem }) {
             </span>
           )}
         </span>
-        <ChevronDown size={18} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+        <ChevronDown size={18} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
       </summary>
       {item.answer_ar && (
         <p className="border-t border-slate-100 p-5 pt-4 text-sm leading-loose text-slate-600">{item.answer_ar}</p>
@@ -136,7 +136,7 @@ function FaqPage() {
           </>
         )}
 
-        <p className="mt-10 text-center text-sm text-slate-400">
+        <p className="mt-10 text-center text-sm text-slate-500">
           لم تجد إجابتك؟{" "}
           <Link to="/contact" className="font-semibold text-royal-500 hover:text-royal-600">تواصل معنا</Link>
           {" "}أو تصفح{" "}

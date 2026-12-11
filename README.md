@@ -14,13 +14,12 @@ copy .env.example .env
 pnpm install
 pnpm dev
 ```
-Copy STRAPI_API_TOKEN from the terminal output.
 
 ### 3. Start Frontend
 ```
 cd apps\web
 copy .env.example .env
-# Edit .env — paste the STRAPI_API_TOKEN
+# Published content uses Strapi public-read permissions; no browser API token is needed.
 pnpm install
 pnpm dev
 ```

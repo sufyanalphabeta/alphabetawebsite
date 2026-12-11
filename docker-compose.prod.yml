@@ -102,6 +102,8 @@ services:
         VITE_STRAPI_URL:  https://cms.alphabeta.com.ly
         VITE_CDN_URL:     https://cms.alphabeta.com.ly
         VITE_PUBLIC_URL:  https://alphabeta.com.ly
+        VITE_COMMERCE_PUBLIC_URL: ${COMMERCE_PUBLIC_URL:-}
+        VITE_COMMERCE_SIGNUP_URL: ${COMMERCE_SIGNUP_URL:-}
     restart: unless-stopped
     depends_on:
       cms:

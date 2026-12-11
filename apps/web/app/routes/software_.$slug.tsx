@@ -15,9 +15,11 @@ import {
   X,
 } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getSoftwareArtwork } from "~/lib/software-artwork";
+import { getAuthenticProductScreenshots } from "~/lib/software-media";
 import { useSeo } from "~/lib/seo";
 import { formatFileSize, formatDate, LANGUAGE_LABEL, fileExtBadge } from "~/lib/format";
-import { Badge, BrandWatermark, BrowserFrame, buttonClass, Card, Container, cx, LinkButton, Reveal, SectionHeading } from "~/components/ui";
+import { Badge, BrowserFrame, buttonClass, Card, Container, cx, LinkButton, Reveal, SectionHeading } from "~/components/ui";
 import { ModulesDiagram } from "~/components/ModulesDiagram";
 import type {
   BlocksNode,
@@ -76,20 +78,13 @@ export const Route = createFileRoute("/software_/$slug")({
       }).then((r) => r.data).catch(() => [] as SupportArticle[]),
     ]);
 
-    // Bootstrap media uses the product slug and a numbered SVG; keep real gallery uploads.
-    const screenshots = (product.screenshots ?? []).filter((image) => {
-      const name = image.name ?? "";
-      return ![1, 2, 3].some((number) =>
-        name === `${product.slug}-screen-${number}.svg` ||
-        name === `${product.slug}-screenshot-${number}.svg`
-      );
-    });
+    const screenshots = getAuthenticProductScreenshots(product.slug, product.screenshots);
     return { product: { ...product, screenshots }, downloadItems, supportArticles };
   },
   notFoundComponent: () => (
     <main className="mx-auto max-w-2xl px-6 py-24 text-center">
       <h1 className="text-2xl font-bold text-primary-800">النظام غير موجود</h1>
-      <p className="mt-2 text-slate-400">لم نعثر على النظام المطلوب.</p>
+      <p className="mt-2 text-slate-500">لم نعثر على النظام المطلوب.</p>
       <Link to="/software" className="mt-4 inline-block font-semibold text-royal-500">← العودة إلى البرمجيات</Link>
     </main>
   ),
@@ -235,13 +230,24 @@ function GallerySection({ product }: { product: SoftwareProductDetail }) {
 function ProductDetailPage() {
   const data = Route.useLoaderData();
   const product = data.product;
+  const artwork = getSoftwareArtwork(product.slug);
+  const [failedImageSources, setFailedImageSources] = useState<string[]>([]);
+  const productImage = product.main_image ?? product.screenshots?.[0] ?? null;
+  const productImageSrc = productImage ? mediaUrl(productImage.url) : null;
+  const hasProductImage = Boolean(productImageSrc && !failedImageSources.includes(productImageSrc));
+  const hasArtwork = Boolean(artwork && !failedImageSources.includes(artwork.src));
+  const heroArtwork = !hasProductImage && hasArtwork ? artwork : undefined;
+  const overviewArtwork = hasProductImage && hasArtwork ? artwork : undefined;
+  const galleryScreenshots = (product.screenshots ?? []).filter((image) => image.id !== productImage?.id);
+  const galleryProduct = { ...product, screenshots: galleryScreenshots };
+  const hasHeroVisual = hasProductImage || Boolean(heroArtwork);
   const downloadItems   = data.downloadItems ?? [];
   const supportArticles = data.supportArticles ?? [];
 
   const siteUrl  = typeof window !== "undefined" ? window.location.origin : "";
   const pageUrl  = `${siteUrl}/software/${product.slug}`;
   const seo      = product.seo;
-  const ogImage  = mediaUrl(seo?.og_image?.url ?? product.main_image?.url ?? product.screenshots?.[0]?.url);
+  const ogImage  = mediaUrl(seo?.og_image?.url ?? productImage?.url);
 
   useSeo({
     title:         seo?.meta_title_ar ?? `${product.name_ar} | ألفا بيتا`,
@@ -284,71 +290,100 @@ function ProductDetailPage() {
     if (s.id === "audiences") return audiences.length > 0;
     if (s.id === "features")  return features.length > 0;
     if (s.id === "modules")   return modules.length > 0;
-    if (s.id === "gallery")   return (product.screenshots?.length ?? 0) > 0;
+    if (s.id === "gallery")   return galleryScreenshots.length > 0;
     if (s.id === "resources") return hasResources;
     if (s.id === "faq")       return faqs.length > 0;
     return true;
   });
 
   return (
-    <main>
+    <main className="ab-page">
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="bg-mesh relative overflow-hidden text-white">
-        <div className="bg-grid-dark pointer-events-none absolute inset-0" />
-        <BrandWatermark className="-end-20 -bottom-32 h-80 w-80 opacity-[0.06]" />
-        <Container className="relative py-14 sm:py-16">
-          <nav className="mb-6 flex items-center gap-2 text-sm text-heroink-100/60">
-            <Link to="/" className="hover:text-white">الرئيسية</Link>
-            <span>/</span>
-            <Link to="/software" className="hover:text-white">البرمجيات</Link>
-            <span>/</span>
-            <span className="text-heroink-100">{product.name_ar}</span>
+      <section className="ab-page-hero ab-product-hero">
+        <Container className="py-7 sm:py-10">
+          <nav className="ab-product-breadcrumbs" aria-label="مسار التنقل">
+            <Link to="/">الرئيسية</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/software">البرمجيات</Link>
+            <span aria-hidden="true">/</span>
+            <span>{product.name_ar}</span>
           </nav>
 
-          <div className="flex flex-wrap items-start gap-6">
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/15">
-              {product.logo ? (
-                <img src={mediaUrl(product.logo.url) ?? ""} alt={`شعار ${product.name_ar}`} className="h-full w-full object-cover" />
-              ) : (
-                <MonitorCheck size={32} />
-              )}
-            </span>
+          <div
+            className={cx(
+              "ab-product-hero-content",
+              hasHeroVisual && "has-main-image",
+              !hasHeroVisual && "is-text-only",
+            )}
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-4">
+                <span className="ab-product-logo">
+                  {product.logo ? (
+                    <img src={mediaUrl(product.logo.url) ?? ""} alt={`شعار ${product.name_ar}`} />
+                  ) : (
+                    <MonitorCheck size={30} aria-hidden="true" />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="ab-page-eyebrow">{product.category?.name_en ?? "ALFABETA SOFTWARE"}</p>
+                  <h1 className="ab-page-title !mt-1">{product.name_ar}</h1>
+                  {product.name_en && (
+                    <p dir="ltr" className="ab-product-name-en">{product.name_en}</p>
+                  )}
+                </div>
+              </div>
 
-            <div className="min-w-[260px] flex-1">
-              <h1 className="text-3xl font-bold sm:text-4xl">{product.name_ar}</h1>
-              {product.name_en && (
-                <p dir="ltr" className="mt-1 text-start text-sm text-heroink-100/50">{product.name_en}</p>
-              )}
-              {product.tagline_ar && (
-                <p className="mt-3 max-w-2xl text-lg text-heroink-100/85">{product.tagline_ar}</p>
-              )}
+              {product.tagline_ar && <p className="ab-page-lead">{product.tagline_ar}</p>}
+
               <div className="mt-4 flex flex-wrap gap-2">
-                {product.category && <Badge tone="accent">{product.category.name_ar}</Badge>}
+                {product.category && <Badge tone="primary">{product.category.name_ar}</Badge>}
                 {(product.industries ?? []).map((ind) => (
-                  <Badge key={ind.id} tone="darkGlass">{ind.name_ar}</Badge>
+                  <Badge key={ind.id} tone="neutral">{ind.name_ar}</Badge>
                 ))}
+              </div>
+
+              <div className="ab-product-actions">
+                <Link to="/request-demo" search={{ product: product.slug }} className={buttonClass("primary", "md")}>
+                  اطلب عرضاً توضيحياً
+                </Link>
+                <Link to="/request-quote" search={{ product: product.slug }} className={buttonClass("outline", "md")}>
+                  اطلب عرض سعر
+                </Link>
               </div>
             </div>
 
-            <div className="flex w-full flex-col gap-2.5 sm:w-auto">
-              <Link to="/request-demo" search={{ product: product.slug }} className={buttonClass("accent", "md")}>
-                اطلب عرضاً توضيحياً
-              </Link>
-              <Link to="/request-quote" search={{ product: product.slug }} className={buttonClass("ghostDark", "md")}>
-                اطلب عرض سعر
-              </Link>
-            </div>
+            {hasHeroVisual && (
+              <figure className={cx("ab-product-art", heroArtwork && "is-candidate-art")}>
+                <div className="ab-product-art-grid" aria-hidden="true" />
+                <img
+                  src={hasProductImage ? productImageSrc ?? "" : heroArtwork?.src ?? ""}
+                  srcSet={!hasProductImage ? heroArtwork?.srcSet : undefined}
+                  sizes={!hasProductImage ? "(min-width: 1024px) 25rem, 90vw" : undefined}
+                  alt={hasProductImage ? productImage?.alternativeText ?? product.name_ar : heroArtwork?.alt ?? product.name_ar}
+                  width={hasProductImage ? productImage?.width : heroArtwork?.width}
+                  height={hasProductImage ? productImage?.height : heroArtwork?.height}
+                  fetchPriority="high"
+                  onError={() => {
+                    const failedSource = hasProductImage ? productImageSrc : heroArtwork?.src;
+                    if (failedSource) {
+                      setFailedImageSources((current) =>
+                        current.includes(failedSource) ? current : [...current, failedSource],
+                      );
+                    }
+                  }}
+                />
+                {heroArtwork && (
+                  <figcaption>تصوّر بصري — ليس لقطة شاشة فعلية للنظام</figcaption>
+                )}
+              </figure>
+            )}
           </div>
-
-          {product.main_image && (
-            <img src={mediaUrl(product.main_image.url) ?? ""} alt={product.main_image.alternativeText ?? product.name_ar}
-              className="mx-auto mt-12 max-h-[32rem] max-w-full rounded-3xl object-contain" />
-          )}
         </Container>
       </section>
 
       {/* ── Sticky subnav ────────────────────────────────── */}
-      <div className="sticky top-16 z-40 border-b border-slate-200 bg-card/95 backdrop-blur">
+      <div className="sticky top-[7rem] z-40 border-b border-slate-200 bg-card/95 backdrop-blur">
         <Container>
           <nav className="flex gap-1 overflow-x-auto py-1.5">
             {visibleSubnav.map((s) => (
@@ -365,10 +400,36 @@ function ProductDetailPage() {
       </div>
 
       {/* ── Overview ─────────────────────────────────────── */}
-      <section id="overview" className="scroll-mt-28 py-14">
-        <Container className="max-w-4xl">
-          <SectionHeading align="start" eyebrow="Overview" title="عن النظام" />
-          {longDesc ?? <p className="leading-loose text-slate-600">{product.short_description_ar}</p>}
+      <section
+        id="overview"
+        className={cx("scroll-mt-28 py-14", overviewArtwork && "ab-product-overview has-art")}
+      >
+        {overviewArtwork && (
+          <div className="ab-product-overview-art" aria-hidden="true">
+            <img
+              src={overviewArtwork.src}
+              srcSet={overviewArtwork.srcSet}
+              sizes="(min-width: 1024px) 32rem, 90vw"
+              alt=""
+              width={overviewArtwork.width}
+              height={overviewArtwork.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        )}
+        <Container className={overviewArtwork ? "max-w-6xl" : "max-w-4xl"}>
+          <div className={overviewArtwork ? "ab-product-overview-layout" : undefined}>
+            <div className={overviewArtwork ? "ab-product-overview-copy" : undefined}>
+              <SectionHeading align="start" eyebrow="Overview" title="عن النظام" />
+              {longDesc ?? <p className="leading-loose text-slate-600">{product.short_description_ar}</p>}
+              {overviewArtwork && (
+                <p className="ab-product-overview-note">
+                  رسم توضيحي للفكرة العامة، وليس لقطة فعلية من واجهة النظام.
+                </p>
+              )}
+            </div>
+          </div>
         </Container>
       </section>
 
@@ -390,7 +451,7 @@ function ProductDetailPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="font-bold text-primary-900">{a.title_ar}</p>
-                    {a.title_en && <p dir="ltr" className="truncate text-start text-xs text-slate-400">{a.title_en}</p>}
+                    {a.title_en && <p dir="ltr" className="truncate text-start text-xs text-slate-500">{a.title_en}</p>}
                   </div>
                 </Card>
               ))}
@@ -461,7 +522,7 @@ function ProductDetailPage() {
         </section>
       )}
 
-      <GallerySection product={product} />
+      <GallerySection product={galleryProduct} />
 
       {/* ── Videos ───────────────────────────────────────── */}
       {videos.length > 0 && (
@@ -521,7 +582,7 @@ function ProductDetailPage() {
                     <Link key={story.id} to="/success-stories" className="group">
                       <Card className="flex h-full flex-col p-6">
                         <h3 className="font-bold leading-snug text-primary-900">{story.title_ar}</h3>
-                        {story.client && <p className="mt-1 text-xs text-slate-400">{story.client.name_ar}</p>}
+                        {story.client && <p className="mt-1 text-xs text-slate-500">{story.client.name_ar}</p>}
                         {story.results_ar && (
                           <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-500">{story.results_ar}</p>
                         )}
@@ -537,7 +598,7 @@ function ProductDetailPage() {
 
             {clients.length > 0 && (
               <div className={cx(stories.length > 0 && "mt-12")}>
-                <p className="mb-5 text-sm font-semibold text-slate-400">يثقون بهذا النظام</p>
+                <p className="mb-5 text-sm font-semibold text-slate-500">يثقون بهذا النظام</p>
                 <div className="flex flex-wrap gap-3">
                   {clients.map((client) => (
                     <Link
@@ -550,7 +611,7 @@ function ProductDetailPage() {
                       )}
                       <span>
                         <span className="block text-sm font-bold text-primary-900">{client.name_ar}</span>
-                        {client.industry && <span className="block text-xs text-slate-400">{client.industry.name_ar}</span>}
+                        {client.industry && <span className="block text-xs text-slate-500">{client.industry.name_ar}</span>}
                       </span>
                     </Link>
                   ))}
@@ -567,7 +628,7 @@ function ProductDetailPage() {
           <Container>
             <SectionHeading align="start" eyebrow="Resources" title="ملفات وأدلة هذا النظام" />
             <div className="grid gap-8 lg:grid-cols-2">
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 {downloadItems.map((item) => (
                   <div key={item.id} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-card p-4 shadow-card">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-solid text-[0.6rem] font-bold text-white">
@@ -575,7 +636,7 @@ function ProductDetailPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-primary-900">{item.title_ar}</p>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-slate-500">
                         {[
                           item.category?.name_ar,
                           LANGUAGE_LABEL[item.language],
@@ -610,7 +671,7 @@ function ProductDetailPage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold text-primary-900">{d.title_ar}</span>
-                      <span className="block text-xs text-slate-400">{DOWNLOAD_KIND_AR[d.kind]}</span>
+                      <span className="block text-xs text-slate-500">{DOWNLOAD_KIND_AR[d.kind]}</span>
                     </span>
                   </a>
                 ))}
@@ -622,7 +683,7 @@ function ProductDetailPage() {
               </div>
 
               {supportArticles.length > 0 && (
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                   {supportArticles.map((article) => (
                     <Link
                       key={article.id}
@@ -635,7 +696,7 @@ function ProductDetailPage() {
                       </span>
                       <span className="min-w-0">
                         <span className="block text-sm font-bold text-primary-900">{article.title_ar}</span>
-                        {article.category && <span className="block text-xs text-slate-400">{article.category.name_ar}</span>}
+                        {article.category && <span className="block text-xs text-slate-500">{article.category.name_ar}</span>}
                         {article.excerpt_ar && (
                           <span className="mt-1 block text-xs leading-relaxed text-slate-500">{article.excerpt_ar}</span>
                         )}
@@ -659,7 +720,7 @@ function ProductDetailPage() {
                 <details key={faq.id} className="group rounded-xl border border-slate-200 bg-card shadow-card">
                   <summary className="flex cursor-pointer items-center justify-between gap-3 p-5 font-bold text-primary-900">
                     {faq.question_ar}
-                    <ChevronDown size={18} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                    <ChevronDown size={18} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
                   </summary>
                   {faq.answer_ar && (
                     <p className="border-t border-slate-100 p-5 pt-4 text-sm leading-loose text-slate-600">{faq.answer_ar}</p>

@@ -1,0 +1,2253 @@
+{
+  "base": "http://localhost:8094",
+  "routeCount": 22,
+  "viewportCount": 6,
+  "checks": 132,
+  "failures": 0,
+  "results": [
+    {
+      "route": "/",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/services",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/services",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/services",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/services",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/services",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/services",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/industries",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/industries",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/industries",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/industries",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/industries",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/industries",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/about",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/about",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/about",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/about",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/about",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/about",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/partners",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/partners",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/partners",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/partners",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/partners",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/partners",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/clients",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/clients",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/clients",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/clients",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/clients",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/clients",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/contact",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/contact",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/contact",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/contact",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/contact",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/contact",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/faq",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/faq",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/faq",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/faq",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/faq",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/faq",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/downloads",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/downloads",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/downloads",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/downloads",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/downloads",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/downloads",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/support",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/support",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/support",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/support",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/support",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/support",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 1920,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1920,
+        "scrollWidth": 1920,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 1440,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1440,
+        "scrollWidth": 1440,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 1024,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 1024,
+        "scrollWidth": 1024,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 768,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 768,
+        "scrollWidth": 768,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 390,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 390,
+        "scrollWidth": 390,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 360,
+      "status": 200,
+      "navigationError": null,
+      "state": {
+        "dir": "rtl",
+        "lang": "ar",
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    }
+  ]
+}

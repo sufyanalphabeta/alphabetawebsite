@@ -106,7 +106,7 @@ export function DownloadCenter({ items, lockedCategorySlug }: DownloadCenterProp
                   {item.description_ar && (
                     <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{item.description_ar}</p>
                   )}
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                     {item.category && <span className="rounded-full bg-primary-50 px-2.5 py-0.5 font-medium text-primary-700">{item.category.name_ar}</span>}
                     {item.software_product && <span className="rounded-full bg-primary-50 px-2.5 py-0.5 font-medium text-primary-700">{item.software_product.name_ar}</span>}
                     <span>{LANGUAGE_LABEL[item.language]}</span>

@@ -65,7 +65,7 @@ function SupportPage() {
                   </span>
                   <h2 className="mt-3 font-bold text-primary-900">{cat.name_ar}</h2>
                   {cat.description_ar && (
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{cat.description_ar}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500">{cat.description_ar}</p>
                   )}
                 </Card>
               </Link>

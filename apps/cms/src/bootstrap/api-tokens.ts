@@ -20,20 +20,15 @@ export async function bootstrapApiTokens(strapi: Core.Strapi) {
       ): Promise<{ accessKey: string }>;
     };
 
-    const token = await svc.create({
+    await svc.create({
       name: TOKEN_NAME,
-      description: "Used by the web frontend (read-only access).",
+      description: "Read-only Content API token; keep the secret server-side.",
       kind: "content-api",
       type: "read-only",
       lifespan: null,
     });
 
-    strapi.log.info("=".repeat(60));
-    strapi.log.info("⚠️  COPY THIS TO apps/web/.env:");
-    strapi.log.info(`VITE_STRAPI_API_TOKEN=${token.accessKey}`);
-    strapi.log.info("=".repeat(60));
-
-    strapi.log.info("[bootstrap:api-tokens] ✓ Tokens ready");
+    strapi.log.info("[bootstrap:api-tokens] ✓ Read-only token created; secret intentionally not logged");
   } catch (err) {
     strapi.log.warn(`[bootstrap:api-tokens] ⚠ ${String(err)}`);
   }

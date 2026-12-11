@@ -1,0 +1,8 @@
+{
+  "brokenCmsImageFallsBackToArtwork": true,
+  "missingArtworkUsesTextOnlyHero": {
+    "textOnly": true,
+    "heroImageAbsent": true
+  },
+  "source": "mocked local media responses; no Strapi data was modified"
+}

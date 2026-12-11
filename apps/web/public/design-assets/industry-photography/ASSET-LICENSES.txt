@@ -1,0 +1,57 @@
+AlfaBeta Design Lab - industry reference photography
+Status: Candidate reference assets only. Not approved for the production website.
+
+The listed Pexels photo pages identify each asset as free and link to the Pexels License.
+Pexels permits free commercial use and does not require attribution. Attribution and source
+links are retained here for provenance. Do not imply endorsement by any pictured person or brand.
+These are illustrative sector photographs, not AlfaBeta product screenshots or feature claims.
+
+License: https://www.pexels.com/license/
+
+File: posflow-terminal.jpg
+Creator: iMin Technology
+Source: https://www.pexels.com/photo/touchscreen-to-make-orders-at-restaurant-12935078/
+
+File: warehouse-workers.jpg
+Creator: Tiger Lily
+Source: https://www.pexels.com/photo/workers-walking-along-aisle-in-warehouse-4487383/
+
+File: trade-checkout.jpg
+Creator: Kampus Production
+Source: https://www.pexels.com/photo/paying-using-a-card-8422732/
+
+File: tpa-medical-claims.jpg
+Creator: Vitaly Gariev
+Source: https://www.pexels.com/photo/doctor-discussing-medical-report-with-patient-39192334/
+
+File: alpha-care-policy.jpg
+Creator: Mikhail Nilov
+Source: https://www.pexels.com/photo/a-person-holding-a-black-pen-7734574/
+
+File: rakiza-restaurant-kitchen.jpg
+Creator: iMin Technology
+Source: https://www.pexels.com/photo/digital-system-to-make-orders-at-restaurant-12935084/
+
+File: projects-construction.jpg
+Creator: Mike van Schoonderwalt
+Source: https://www.pexels.com/photo/construction-crane-on-a-building-site-5505125/
+
+File: electronic-archive.jpg
+Creator: Zulfugar Karimov
+Source: https://www.pexels.com/photo/organized-blue-office-binders-on-shelf-34293528/
+
+File: attendance-workforce.jpg
+Creator: Anete Lusina
+Source: https://www.pexels.com/photo/ethnic-manager-with-laptop-watching-time-on-wristwatch-in-city-5721021/
+
+File: medical-management.jpg
+Creator: Vitaly Gariev
+Source: https://www.pexels.com/photo/healthcare-professional-consulting-patient-in-office-39192383/
+
+File: erp-operations.jpg
+Creator: Yan Krukau
+Source: https://www.pexels.com/photo/businesspeople-brainstorming-in-a-meeting-7693692/
+
+File: insurance-management.jpg
+Creator: Mikhail Nilov
+Source: https://www.pexels.com/photo/black-pens-on-white-printer-paper-7735624/

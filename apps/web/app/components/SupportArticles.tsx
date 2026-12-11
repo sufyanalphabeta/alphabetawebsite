@@ -96,7 +96,7 @@ export function SupportArticles({ articles, lockedCategorySlug }: SupportArticle
                     <span className="mt-1.5 block text-xs leading-relaxed text-slate-500">{a.excerpt_ar}</span>
                   )}
                 </span>
-                <ChevronDown size={18} className="mt-1 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                <ChevronDown size={18} className="mt-1 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
               </summary>
               <div className="border-t border-slate-100 px-5 pb-5">{blocksToParagraphs(a.body_ar)}</div>
             </details>

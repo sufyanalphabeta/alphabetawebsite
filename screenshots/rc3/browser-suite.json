@@ -1,0 +1,1278 @@
+{
+  "summary": {
+    "base": "http://127.0.0.1:8095",
+    "generatedAt": "2026-12-10T22:36:57.153Z",
+    "routes": 24,
+    "viewports": 6,
+    "matrix": {
+      "total": 144,
+      "failed": 0
+    },
+    "links": {
+      "total": 45,
+      "failed": 0
+    },
+    "interactions": {
+      "total": 41,
+      "failed": 0
+    },
+    "interceptedSubmissions": 3
+  },
+  "failedMatrix": [],
+  "failedLinks": [],
+  "checks": [
+    {
+      "name": "mega menu shows every published product",
+      "ok": true,
+      "detail": "/software/rakiza-erp-system /software/tpa-medical-claims-system /software/alpha-care-insurance-system /software/rakiza-restaurant-system /software/rakiza-projects-system /software/rakiza-archive-system /software/attendance-workforce-system"
+    },
+    {
+      "name": "mega menu closes with Escape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "top bar Commerce link opens /commerce",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile menu opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile software list shows products",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "mobile menu has Commerce link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no overflow with mobile menu open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile menu closes with Escape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "software category filters narrow and reset the grid",
+      "ok": true,
+      "detail": "6 filters, 7 products"
+    },
+    {
+      "name": "dark mode applies on /",
+      "ok": true,
+      "detail": "rgb(10, 19, 34)"
+    },
+    {
+      "name": "dark mode applies on /commerce",
+      "ok": true,
+      "detail": "rgb(10, 19, 34)"
+    },
+    {
+      "name": "dark mode applies on /software",
+      "ok": true,
+      "detail": "rgb(10, 19, 34)"
+    },
+    {
+      "name": "dark mode applies on /contact",
+      "ok": true,
+      "detail": "rgb(10, 19, 34)"
+    },
+    {
+      "name": "commerce@1440: no external links while no platform URL is configured",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: create-store action falls back to a Commerce inquiry",
+      "ok": true,
+      "detail": "/contact?topic=commerce"
+    },
+    {
+      "name": "commerce@1440: section \"كيف تعمل المنصة؟\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: section \"قوالب حسب النشاط\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: section \"الاشتراكات\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: section \"WHITE-LABEL MOBILE APPS\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: section \"ضمن خطتنا التطويرية\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: no prices shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: \"discover\" scrolls to the overview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: inquiry opens contact with Commerce topic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@1440: no console or network errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: no external links while no platform URL is configured",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: create-store action falls back to a Commerce inquiry",
+      "ok": true,
+      "detail": "/contact?topic=commerce"
+    },
+    {
+      "name": "commerce@390: section \"كيف تعمل المنصة؟\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: section \"قوالب حسب النشاط\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: section \"الاشتراكات\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: section \"WHITE-LABEL MOBILE APPS\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: section \"ضمن خطتنا التطويرية\" present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: no prices shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: \"discover\" scrolls to the overview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: inquiry opens contact with Commerce topic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commerce@390: no console or network errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "contact form posts Commerce subject (intercepted)",
+      "ok": true,
+      "detail": "{\"full_name\":\"اختبار آلي\",\"email\":\"qa@example.invalid\",\"message\":\"رسالة اختبار — لا تُرسل\",\"subject\":\"استفسار عن منصة AlfaBeta Commerce\",\"source_url\":\"http://127.0.0.1:8095/contact?topic=commerce\",\"locale\":\"ar\"}"
+    },
+    {
+      "name": "contact form blocks empty submission",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "request-demo: product preselected from URL",
+      "ok": true,
+      "detail": "rakiza-erp-system"
+    },
+    {
+      "name": "request-demo: submission intercepted, not sent",
+      "ok": true,
+      "detail": "http://127.0.0.1:8095/cms-preview/api/contact-submissions"
+    },
+    {
+      "name": "request-quote: product preselected from URL",
+      "ok": true,
+      "detail": "rakiza-erp-system"
+    },
+    {
+      "name": "request-quote: submission intercepted, not sent",
+      "ok": true,
+      "detail": "http://127.0.0.1:8095/cms-preview/api/contact-submissions"
+    }
+  ],
+  "matrix": [
+    {
+      "route": "/",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/services",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/industries",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/about",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/partners",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/clients",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact?topic=commerce",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/faq",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/downloads",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/support",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/commerce",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 1920,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/services",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/industries",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/about",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/partners",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/clients",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact?topic=commerce",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/faq",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/downloads",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/support",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/commerce",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 1440,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/services",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/industries",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/about",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/partners",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/clients",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact?topic=commerce",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/faq",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/downloads",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/support",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/commerce",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 1024,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/services",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/industries",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/about",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/partners",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/clients",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact?topic=commerce",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/faq",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/downloads",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/support",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/commerce",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 768,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/services",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/industries",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/about",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/partners",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/clients",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact?topic=commerce",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/faq",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/downloads",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/support",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/commerce",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 390,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/services",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/industries",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/about",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/partners",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/clients",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/contact?topic=commerce",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/success-stories",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/testimonials",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/faq",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/downloads",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/support",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-demo",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/request-quote",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/commerce",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "width": 360,
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "linkResults": [
+    {
+      "href": "/",
+      "ok": true
+    },
+    {
+      "href": "/about",
+      "ok": true
+    },
+    {
+      "href": "/clients",
+      "ok": true
+    },
+    {
+      "href": "/commerce",
+      "ok": true
+    },
+    {
+      "href": "/contact",
+      "ok": true
+    },
+    {
+      "href": "/contact?topic=commerce",
+      "ok": true
+    },
+    {
+      "href": "/downloads",
+      "ok": true
+    },
+    {
+      "href": "/downloads/category/brochures",
+      "ok": true
+    },
+    {
+      "href": "/downloads/category/presentations",
+      "ok": true
+    },
+    {
+      "href": "/downloads/category/tools",
+      "ok": true
+    },
+    {
+      "href": "/downloads/category/user-manuals",
+      "ok": true
+    },
+    {
+      "href": "/faq",
+      "ok": true
+    },
+    {
+      "href": "/industries",
+      "ok": true
+    },
+    {
+      "href": "/partners",
+      "ok": true
+    },
+    {
+      "href": "/request-demo",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=alpha-care-insurance-system",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=attendance-workforce-system",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=rakiza-archive-system",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=rakiza-erp-system",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=rakiza-projects-system",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=rakiza-restaurant-system",
+      "ok": true
+    },
+    {
+      "href": "/request-demo?product=tpa-medical-claims-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=alpha-care-insurance-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=attendance-workforce-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=rakiza-archive-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=rakiza-erp-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=rakiza-projects-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=rakiza-restaurant-system",
+      "ok": true
+    },
+    {
+      "href": "/request-quote?product=tpa-medical-claims-system",
+      "ok": true
+    },
+    {
+      "href": "/services",
+      "ok": true
+    },
+    {
+      "href": "/software",
+      "ok": true
+    },
+    {
+      "href": "/software/alpha-care-insurance-system",
+      "ok": true
+    },
+    {
+      "href": "/software/attendance-workforce-system",
+      "ok": true
+    },
+    {
+      "href": "/software/rakiza-archive-system",
+      "ok": true
+    },
+    {
+      "href": "/software/rakiza-erp-system",
+      "ok": true
+    },
+    {
+      "href": "/software/rakiza-projects-system",
+      "ok": true
+    },
+    {
+      "href": "/software/rakiza-restaurant-system",
+      "ok": true
+    },
+    {
+      "href": "/software/tpa-medical-claims-system",
+      "ok": true
+    },
+    {
+      "href": "/success-stories",
+      "ok": true
+    },
+    {
+      "href": "/support",
+      "ok": true
+    },
+    {
+      "href": "/support/category/installation-guides",
+      "ok": true
+    },
+    {
+      "href": "/support/category/troubleshooting",
+      "ok": true
+    },
+    {
+      "href": "/support/category/user-manuals",
+      "ok": true
+    },
+    {
+      "href": "/testimonials",
+      "ok": true
+    }
+  ]
+}

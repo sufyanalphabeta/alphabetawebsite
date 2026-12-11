@@ -31,7 +31,12 @@ export interface SiteSetting {
   tagline_en: string | null;
   address_ar: string | null;
   phone_primary: string | null;
+  phone_secondary?: string | null;
+  whatsapp_number?: string | null;
   primary_email: string | null;
+  support_email?: string | null;
+  logo?: StrapiImage | null;
+  logo_light?: StrapiImage | null;
   default_locale: "ar" | "en";
 }
 

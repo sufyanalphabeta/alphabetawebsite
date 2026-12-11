@@ -51,7 +51,8 @@ function watch(page) {
 }
 
 // ── Published products (drives detail-page coverage) ───────────────────────────
-const productProbe = await (await fetch(`${base}/cms-preview/api/software-products?fields[0]=slug&filters[publishedAt][$notNull]=true&pagination[pageSize]=100`)).json();
+const cmsApi = process.env.RC3_CMS_API || `${base}/cms-preview`;
+const productProbe = await (await fetch(`${cmsApi}/api/software-products?fields[0]=slug&filters[publishedAt][$notNull]=true&pagination[pageSize]=100`)).json();
 const productSlugs = productProbe.data.map((p) => p.slug);
 const allRoutes = [...ROUTES, ...productSlugs.map((slug) => `/software/${slug}`)];
 

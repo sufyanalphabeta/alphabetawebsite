@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-11T00:55:20.837Z",
+  "cmsApi": "http://127.0.0.1:8099/cms-preview",
+  "report": [
+    {
+      "route": "/software",
+      "bytes": 36762,
+      "title": "منظومة البرمجيات | ألفا بيتا"
+    },
+    {
+      "route": "/software/rakiza-erp-system",
+      "bytes": 50894,
+      "title": "نظام الركيزة للتجارة وإدارة المخازن | ألفا بيتا"
+    },
+    {
+      "route": "/software/tpa-medical-claims-system",
+      "bytes": 49840,
+      "title": "نظام TPA لإدارة النفقات الطبية | ألفا بيتا"
+    },
+    {
+      "route": "/software/alpha-care-insurance-system",
+      "bytes": 46388,
+      "title": "نظام ألفا كير لإدارة التأمين الطبي | ألفا بيتا"
+    },
+    {
+      "route": "/software/rakiza-restaurant-system",
+      "bytes": 46229,
+      "title": "نظام الركيزة لإدارة المطاعم والمقاهي | ألفا بيتا"
+    },
+    {
+      "route": "/software/rakiza-projects-system",
+      "bytes": 46414,
+      "title": "نظام الركيزة لإدارة المشاريع والمقاولات | ألفا بيتا"
+    },
+    {
+      "route": "/software/rakiza-archive-system",
+      "bytes": 46493,
+      "title": "نظام الركيزة للأرشفة الإلكترونية | ألفا بيتا"
+    },
+    {
+      "route": "/software/attendance-workforce-system",
+      "bytes": 48260,
+      "title": "نظام إدارة الحضور والانصراف | ألفا بيتا"
+    }
+  ]
+}

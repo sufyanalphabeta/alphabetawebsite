@@ -1,0 +1,19 @@
+{
+  "base": "http://127.0.0.1:8098",
+  "generatedAt": "2026-12-11T00:53:36.083Z",
+  "routes": 24,
+  "viewports": 6,
+  "matrix": {
+    "total": 144,
+    "failed": 0
+  },
+  "links": {
+    "total": 45,
+    "failed": 0
+  },
+  "interactions": {
+    "total": 41,
+    "failed": 0
+  },
+  "interceptedSubmissions": 3
+}

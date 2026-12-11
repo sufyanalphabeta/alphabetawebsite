@@ -1,0 +1,24 @@
+# systemd unit for the rebuild webhook listener (example — not installed).
+# Install (on the server, after approval):
+#   sudo cp deployment/rebuild/alphabeta-web-rebuild.service.example /etc/systemd/system/alphabeta-web-rebuild.service
+#   sudo install -m 600 /dev/null /etc/alphabeta/rebuild.env   # then fill it from rebuild.env.example
+#   sudo systemctl daemon-reload && sudo systemctl enable --now alphabeta-web-rebuild
+[Unit]
+Description=AlfaBeta website rebuild webhook listener
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+# A user in the docker group; not root.
+User=deploy
+WorkingDirectory=/path/to/alphabeta-corporate
+EnvironmentFile=/etc/alphabeta/rebuild.env
+ExecStart=/usr/bin/node deployment/rebuild/webhook-listener.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

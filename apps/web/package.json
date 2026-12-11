@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:ssr": "vite build --ssr app/prerender-entry.tsx --outDir dist-ssr",
+    "prerender": "node scripts/prerender.mjs",
+    "build:prerendered": "pnpm run build && pnpm run build:ssr && pnpm run prerender",
     "start": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint app --ext .ts,.tsx"

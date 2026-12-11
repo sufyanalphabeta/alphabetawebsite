@@ -1,0 +1,3 @@
+PASS edited title in CMS after build | عنوان محدّث من Strapi 
+PASS product unpublished after build | النظام غير موجود لم نعثر على النظام المطلوب. ← العودة إلى البرمجيات 
+PASS CMS unreachable at runtime (same as current site) | حدث خطأ غير متوقع Failed to fetch إعادة تحميل الصفحة 

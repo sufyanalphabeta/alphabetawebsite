@@ -61,7 +61,12 @@ function setJsonLd(data: Record<string, unknown> | null | undefined) {
  * Client-side SEO for the SPA: document title, meta description,
  * OpenGraph, Twitter Card, canonical URL, robots, and JSON-LD.
  */
+let ssrSeo: SeoOptions | null = null;
+/** Build-time only: SEO options of the page rendered last on the server. */
+export function takeSsrSeo(): SeoOptions | null { const value = ssrSeo; ssrSeo = null; return value; }
+
 export function useSeo(options: SeoOptions) {
+  if (import.meta.env.SSR) ssrSeo = options;
   const serialized = JSON.stringify(options);
   useEffect(() => {
     const opts = JSON.parse(serialized) as SeoOptions;

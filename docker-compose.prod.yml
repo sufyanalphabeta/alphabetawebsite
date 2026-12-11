@@ -104,6 +104,13 @@ services:
         VITE_PUBLIC_URL:  https://alphabeta.com.ly
         VITE_COMMERCE_PUBLIC_URL: ${COMMERCE_PUBLIC_URL:-}
         VITE_COMMERCE_SIGNUP_URL: ${COMMERCE_SIGNUP_URL:-}
+        # Pre-rendered software pages: the build reads published products from
+        # the CMS and FAILS if it cannot (the running site is left as it is).
+        # Empty PRERENDER_CMS_URL = the public CMS URL above.
+        PRERENDER:         ${WEB_PRERENDER:-true}
+        PRERENDER_CMS_URL: ${PRERENDER_CMS_URL:-}
+        # New value = fresh pages from current CMS content (rebuild-web.sh sets it).
+        PRERENDER_STAMP:   ${PRERENDER_STAMP:-}
     restart: unless-stopped
     depends_on:
       cms:

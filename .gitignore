@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-ssr/
 .output/
 .env
 .env.*
@@ -15,3 +16,6 @@ apps/cms/public/uploads/
 .claude/
 apps/web/.tanstack/
 app.config.timestamp_*.js
+
+# Rebuild listener logs (deployment/rebuild)
+deployment/rebuild/logs/

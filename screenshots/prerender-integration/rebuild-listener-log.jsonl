@@ -1,0 +1,32 @@
+{"at":"2026-12-11T10:54:05.526Z","type":"listening","host":"127.0.0.1","port":9010,"models":["software-product","product-category","product-feature","product-module","product-faq","success-story","success-metric","client","download-item","download-category","support-article","support-category","seo-default"],"debounceMs":8000,"maxAttempts":3}
+{"at":"2026-12-11T10:54:25.394Z","type":"rejected","addr":"127.0.0.1","reason":"missing or wrong token"}
+{"at":"2026-12-11T10:54:25.401Z","type":"rejected","addr":"127.0.0.1","reason":"missing or wrong token"}
+{"at":"2026-12-11T10:54:25.444Z","type":"ignored","event":"entry.create","model":"contact-submission","documentId":"x","reason":"model contact-submission does not affect pre-rendered pages"}
+{"at":"2026-12-11T10:54:25.459Z","type":"ignored","event":"entry.create","model":"newsletter-subscriber","documentId":"x","reason":"model newsletter-subscriber does not affect pre-rendered pages"}
+{"at":"2026-12-11T10:54:25.474Z","type":"ignored","event":"entry.update","model":"software-product","documentId":"x","reason":"draft change"}
+{"at":"2026-12-11T10:54:25.489Z","type":"ignored","event":"trigger-test","reason":"test event from Strapi"}
+{"at":"2026-12-11T10:54:25.506Z","type":"ignored","event":"media.create","reason":"ignored event media.create"}
+{"at":"2026-12-11T10:54:29.020Z","type":"accepted","event":"entry.create","model":"software-product","documentId":"x","slug":"alfabeta-test-product"}
+{"at":"2026-12-11T10:54:29.022Z","type":"accepted","event":"entry.update","model":"software-product","documentId":"x","slug":"alfabeta-test-product"}
+{"at":"2026-12-11T10:54:29.031Z","type":"accepted","event":"entry.publish","model":"software-product","documentId":"x","slug":"alfabeta-test-product"}
+{"at":"2026-12-11T10:54:37.044Z","type":"build-start","id":"2026-12-11T10-54-37-043Z","attempt":1,"events":3,"reasons":["entry.create software-product alfabeta-test-product","entry.update software-product alfabeta-test-product","entry.publish software-product alfabeta-test-product"],"runLog":"logs/run-2026-12-11T10-54-37-043Z.log"}
+{"at":"2026-12-11T10:55:07.046Z","type":"build-ok","id":"2026-12-11T10-54-37-043Z","attempt":1,"exitCode":0,"seconds":30,"runLog":"logs/run-2026-12-11T10-54-37-043Z.log","note":"new version live"}
+{"at":"2026-12-11T10:55:13.249Z","type":"accepted","event":"entry.publish","model":"software-product","documentId":"x","slug":"rakiza-erp-system"}
+{"at":"2026-12-11T10:55:21.252Z","type":"build-start","id":"2026-12-11T10-55-21-252Z","attempt":1,"events":1,"reasons":["entry.publish software-product rakiza-erp-system"],"runLog":"logs/run-2026-12-11T10-55-21-252Z.log"}
+{"at":"2026-12-11T10:55:27.267Z","type":"accepted","event":"entry.update","model":"product-feature","documentId":"x"}
+{"at":"2026-12-11T10:55:50.497Z","type":"build-ok","id":"2026-12-11T10-55-21-252Z","attempt":1,"exitCode":0,"seconds":29,"runLog":"logs/run-2026-12-11T10-55-21-252Z.log","note":"new version live"}
+{"at":"2026-12-11T10:55:58.500Z","type":"build-start","id":"2026-12-11T10-55-58-500Z","attempt":1,"events":2,"reasons":["entry.update product-feature","changes received during the previous build"],"runLog":"logs/run-2026-12-11T10-55-58-500Z.log"}
+{"at":"2026-12-11T10:56:28.456Z","type":"build-ok","id":"2026-12-11T10-55-58-500Z","attempt":1,"exitCode":0,"seconds":30,"runLog":"logs/run-2026-12-11T10-55-58-500Z.log","note":"new version live"}
+{"at":"2026-12-11T10:56:35.060Z","type":"accepted","event":"entry.unpublish","model":"software-product","documentId":"x","slug":"alfabeta-test-product"}
+{"at":"2026-12-11T10:56:43.073Z","type":"build-start","id":"2026-12-11T10-56-43-072Z","attempt":1,"events":1,"reasons":["entry.unpublish software-product alfabeta-test-product"],"runLog":"logs/run-2026-12-11T10-56-43-072Z.log"}
+{"at":"2026-12-11T10:57:13.099Z","type":"build-ok","id":"2026-12-11T10-56-43-072Z","attempt":1,"exitCode":0,"seconds":30,"runLog":"logs/run-2026-12-11T10-56-43-072Z.log","note":"new version live"}
+{"at":"2026-12-11T10:57:13.877Z","type":"accepted","event":"entry.publish","model":"software-product","documentId":"x"}
+{"at":"2026-12-11T10:57:21.879Z","type":"build-start","id":"2026-12-11T10-57-21-879Z","attempt":1,"events":1,"reasons":["entry.publish software-product"],"runLog":"logs/run-2026-12-11T10-57-21-879Z.log"}
+{"at":"2026-12-11T10:57:40.409Z","type":"build-failed","id":"2026-12-11T10-57-21-879Z","attempt":1,"exitCode":10,"seconds":19,"runLog":"logs/run-2026-12-11T10-57-21-879Z.log","note":"build failed (CMS unreachable or pre-render error); site unchanged"}
+{"at":"2026-12-11T10:57:40.409Z","type":"retry-scheduled","inSeconds":5,"nextAttempt":2}
+{"at":"2026-12-11T10:57:45.420Z","type":"build-start","id":"2026-12-11T10-57-45-419Z","attempt":2,"events":1,"reasons":["entry.publish software-product"],"runLog":"logs/run-2026-12-11T10-57-45-419Z.log"}
+{"at":"2026-12-11T10:58:02.603Z","type":"build-failed","id":"2026-12-11T10-57-45-419Z","attempt":2,"exitCode":10,"seconds":17,"runLog":"logs/run-2026-12-11T10-57-45-419Z.log","note":"build failed (CMS unreachable or pre-render error); site unchanged"}
+{"at":"2026-12-11T10:58:02.604Z","type":"retry-scheduled","inSeconds":10,"nextAttempt":3}
+{"at":"2026-12-11T10:58:12.616Z","type":"build-start","id":"2026-12-11T10-58-12-615Z","attempt":3,"events":1,"reasons":["entry.publish software-product"],"runLog":"logs/run-2026-12-11T10-58-12-615Z.log"}
+{"at":"2026-12-11T10:58:29.461Z","type":"build-failed","id":"2026-12-11T10-58-12-615Z","attempt":3,"exitCode":10,"seconds":17,"runLog":"logs/run-2026-12-11T10-58-12-615Z.log","note":"build failed (CMS unreachable or pre-render error); site unchanged"}
+{"at":"2026-12-11T10:58:29.461Z","type":"gave-up","attempts":3,"note":"site keeps the last good version; next content change will try again"}

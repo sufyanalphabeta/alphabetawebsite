@@ -4,8 +4,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 const [base, out] = process.argv.slice(2);
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const report = JSON.parse(await readFile(".prerender-exp/prerendered/prerender-report.json", "utf8"));
-const routes = report.report.filter((r) => !r.skipped).map((r) => r.route);
+const report = JSON.parse(await readFile(process.env.PRERENDER_REPORT ?? "apps/web/dist-ssr/prerender-report.json", "utf8"));
+const routes = (report.pages ?? report.report).filter((r) => !r.skipped).map((r) => r.route);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
 const results = [];
 for (const [width, scheme] of [[1440, "light"], [390, "light"], [390, "dark"]]) {

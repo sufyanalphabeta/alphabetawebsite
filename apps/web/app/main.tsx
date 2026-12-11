@@ -21,21 +21,9 @@ const app = (
   </StrictMode>
 );
 
-declare global {
-  interface Window { __PRERENDER_CAPTURE__?: boolean; __PRERENDER_HTML__?: string }
-}
-
-if (window.__PRERENDER_CAPTURE__) {
-  // Build-time capture (scripts/prerender): produce React's own server markup
-  // for the loaded route, so the client can later hydrate it exactly.
-  void router.load().then(async () => {
-    const { renderToString } = await import("react-dom/server");
-    window.__PRERENDER_HTML__ = renderToString(app);
-    createRoot(container).render(app);
-  });
-} else if (container.hasAttribute("data-prerendered")) {
-  // Pre-rendered page (experiment): load the route's code and live CMS data,
-  // then hydrate the existing HTML in place. No DOM replacement, so the early
+if (container.hasAttribute("data-prerendered")) {
+  // Pre-rendered page (built by scripts/prerender.mjs): load the route's code
+  // and live CMS data, then hydrate the existing HTML in place. No DOM replacement, so the early
   // pre-rendered paint stays the largest contentful paint. If live content no
   // longer matches the snapshot, React recovers with a client render.
   void router.load().finally(() => hydrateRoot(container, app, {

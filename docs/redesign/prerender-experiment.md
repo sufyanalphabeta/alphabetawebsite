@@ -1,5 +1,7 @@
 # Pre-rendering experiment — software pages
 
+> **Superseded by the integration:** `docs/redesign/prerender-integration-ar.md` (build-time rendering in Node inside the Docker build, failing builds, rebuild webhook). The browser-capture mode described below was removed from `app/main.tsx`; its capture script `scripts/prerender/prerender.mjs` was removed (see commit a35b115 for it); `scripts/prerender/` now holds only local test tools (static/CMS test servers, hydration and freshness checks).
+
 Branch `experiment/prerender-software` (local, from `a8bde64`). Isolated: nothing on `redesign/direction-06` changed, and nothing was pushed or deployed. Evidence is in `screenshots/prerender-experiment/`.
 
 ## Scope

@@ -1,11 +1,18 @@
 {
   "name": "alphabeta-monorepo",
   "private": true,
+  "packageManager": "pnpm@11.9.0",
   "scripts": {
-    "dev":       "pnpm --parallel -r dev",
-    "build":     "pnpm --filter @alphabeta/cms build && pnpm --filter @alphabeta/web build",
-    "lint":      "pnpm -r lint",
+    "dev": "pnpm --parallel -r dev",
+    "build": "pnpm --filter @alphabeta/cms build && pnpm --filter @alphabeta/web build",
+    "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck"
   },
-  "engines": { "node": ">=20", "pnpm": ">=9" }
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
 }

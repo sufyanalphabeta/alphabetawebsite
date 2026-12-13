@@ -1,0 +1,63 @@
+# systemd unit for the rebuild webhook listener (example — not installed).
+#
+# Privilege separation:
+#   • alphabeta-rebuild  — runs this listener; NOT in the docker group, owns
+#                          only its log directory. Compromising it allows
+#                          nothing but asking for a rebuild.
+#   • deploy             — in the docker group; runs rebuild-web.sh only via
+#                          the sudo rule below (fixed path, no arguments,
+#                          environment reset by sudo).
+#
+# Install (on the server, after approval):
+#   sudo useradd --system --no-create-home --shell /usr/sbin/nologin alphabeta-rebuild
+#   sudo install -d -o alphabeta-rebuild -g alphabeta-rebuild -m 750 /var/log/alphabeta-rebuild
+#   sudo install -d -o deploy -g deploy -m 750 /var/lib/alphabeta-rebuild
+#   sudo install -d -m 755 /etc/alphabeta
+#   openssl rand -hex 32 | sudo install -m 600 -o root -g root /dev/stdin /etc/alphabeta/rebuild-webhook.secret
+#   sudo install -m 644 deployment/rebuild/rebuild-web.conf.example /etc/alphabeta/rebuild-web.conf   # then edit
+#   sudo install -m 644 deployment/rebuild/rebuild.env.example /etc/alphabeta/rebuild.env             # then edit
+#   echo 'alphabeta-rebuild ALL=(deploy) NOPASSWD: /path/to/alphabeta-corporate/deployment/rebuild/rebuild-web.sh ""' \
+#     | sudo tee /etc/sudoers.d/alphabeta-rebuild && sudo chmod 440 /etc/sudoers.d/alphabeta-rebuild && sudo visudo -c
+#     (the trailing "" allows the script only WITHOUT arguments)
+#   The repository checkout and deployment/rebuild/rebuild-web.sh must be owned
+#   by root or deploy and not writable by alphabeta-rebuild.
+#   sudo cp deployment/rebuild/alphabeta-web-rebuild.service.example /etc/systemd/system/alphabeta-web-rebuild.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now alphabeta-web-rebuild
+[Unit]
+Description=AlfaBeta website rebuild webhook listener
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=alphabeta-rebuild
+Group=alphabeta-rebuild
+WorkingDirectory=/path/to/alphabeta-corporate
+EnvironmentFile=/etc/alphabeta/rebuild.env
+# The secret is handed over as a credential file readable only by this service.
+LoadCredential=webhook-secret:/etc/alphabeta/rebuild-webhook.secret
+Environment=REBUILD_WEBHOOK_SECRET_FILE=%d/webhook-secret
+ExecStart=/usr/bin/node deployment/rebuild/webhook-listener.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0027
+# Hardening. NoNewPrivileges stays off: sudo needs it to switch to "deploy"
+# for the one allowed command; everything else is locked down.
+NoNewPrivileges=false
+ProtectHome=read-only
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=false
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

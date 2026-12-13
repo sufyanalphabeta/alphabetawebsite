@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getCollection } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
+import { Container } from "~/components/ui";
 import { RequestForm } from "~/components/RequestForm";
 import type { SoftwareProduct } from "~/lib/types";
 
@@ -32,10 +33,10 @@ function RequestDemoPage() {
   });
 
   return (
-    <main className="bg-surface">
-      <div className="mx-auto max-w-2xl px-5 py-14 sm:px-8">
+    <main className="ab-page">
+      <Container className="max-w-3xl py-10 sm:py-14">
         <RequestForm kind="demo" products={products} preselectedSlug={product} />
-      </div>
+      </Container>
     </main>
   );
 }

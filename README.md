@@ -1,5 +1,7 @@
 # ALPHABETA Corporate Portal
 
+See the [release acceptance and GitHub checklist](docs/redesign/prerender-integration-ar.md#13-قبول-p3-وتحضير-github) and the [production deployment runbook](docs/deployment/PRODUCTION-RELEASE-AR.md).
+
 ## Windows Quick Start
 
 ### 1. Start PostgreSQL
@@ -14,13 +16,12 @@ copy .env.example .env
 pnpm install
 pnpm dev
 ```
-Copy STRAPI_API_TOKEN from the terminal output.
 
 ### 3. Start Frontend
 ```
 cd apps\web
 copy .env.example .env
-# Edit .env — paste the STRAPI_API_TOKEN
+# Published content uses Strapi public-read permissions; no browser API token is needed.
 pnpm install
 pnpm dev
 ```

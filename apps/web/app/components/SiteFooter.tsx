@@ -1,15 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpLeft, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { LogoWordmark } from "~/components/Logo";
+import { useProductNavLinks } from "~/lib/navigation";
+import { COMMERCE_PUBLIC_URL } from "~/lib/commerce";
 
 const COLUMNS: Array<{ title: string; links: Array<{ label: string; to: string }> }> = [
   {
     title: "الأنظمة",
     links: [
-      { label: "نظام إدارة التأمين",        to: "/software/insurance-management-system" },
-      { label: "نظام الإدارة الطبية",        to: "/software/medical-management-system" },
-      { label: "نظام تخطيط موارد المؤسسات", to: "/software/erp-system" },
-      { label: "جميع الأنظمة",              to: "/software" },
+      { label: "جميع الأنظمة", to: "/software" },
     ],
   },
   {
@@ -35,39 +34,39 @@ const COLUMNS: Array<{ title: string; links: Array<{ label: string; to: string }
 ];
 
 export function SiteFooter() {
+  const productLinks = useProductNavLinks();
+  const columns = COLUMNS.map((column, index) => index === 0
+    ? { ...column, links: [...productLinks.map(({ label, to }) => ({ label, to })), ...column.links] }
+    : column);
   return (
-    <footer className="bg-[#0a0a2e] text-heroink-100">
-      {/* Top accent line */}
-      <div className="h-0.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600" />
+    <footer className="d06-footer">
+      <div className="d06-footer-cta">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col items-start justify-between gap-5 px-5 py-8 sm:px-8 md:flex-row md:items-center">
+          <div><p>لديك عملية تحتاج إلى تنظيم؟</p><h2>ابدأ بمحادثة مع فريق ألفا بيتا</h2></div>
+          <Link to="/contact" className="d06-footer-action">تواصل معنا <ArrowUpLeft size={18} /></Link>
+        </div>
+      </div>
 
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-5">
-        {/* Brand + contact */}
+      <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <LogoWordmark dark />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-            شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات — نصنع البرمجيات، نبني المستقبل.
+          <p className="mt-5 max-w-md text-sm leading-7 text-white/60">
+            شركة ليبية تطوّر أنظمة برمجية للمؤسسات وتقدم خدمات التطوير والتخصيص والتدريب والدعم الفني.
           </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-white/55">
-            <li className="flex items-center gap-2.5">
-              <MapPin size={15} className="text-indigo-400" /> طرابلس، ليبيا
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Phone size={15} className="text-indigo-400" />
-              <span dir="ltr">+218 91 000 0000</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Mail size={15} className="text-indigo-400" /> info@alphabeta.ly
-            </li>
-          </ul>
+          <div className="mt-7 grid gap-3 text-sm text-white/55">
+            <Link to="/contact" className="inline-flex items-center gap-2 hover:text-white"><MapPin size={15} /> بنغازي، ليبيا</Link>
+            <Link to="/contact" className="inline-flex items-center gap-2 hover:text-white"><Phone size={15} /> معلومات الهاتف</Link>
+            <Link to="/contact" className="inline-flex items-center gap-2 hover:text-white"><Mail size={15} /> البريد ووسائل التواصل</Link>
+          </div>
         </div>
 
-        {COLUMNS.map((col) => (
+        {columns.map((col) => (
           <div key={col.title}>
             <h3 className="mb-4 text-sm font-bold tracking-wide text-white">{col.title}</h3>
             <ul className="space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.to + l.label}>
-                  <Link to={l.to} className="text-sm text-white/50 transition-colors hover:text-indigo-300">
+                  <Link to={l.to} className="text-sm text-white/50 transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>
@@ -77,12 +76,24 @@ export function SiteFooter() {
         ))}
       </div>
 
-      <div className="border-t border-white/8">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-white/35 sm:px-8">
+      <div className="mx-auto w-full max-w-[1320px] px-5 pb-10 sm:px-8">
+        <div className="flex flex-col justify-between gap-4 border-y border-white/10 py-6 text-sm text-white/55 sm:flex-row sm:items-center">
+          <div><b className="text-white">AlfaBeta Commerce</b><p className="mt-1">منصة مستقلة للتجارة الإلكترونية على نطاقها الخاص.</p></div>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link to="/commerce" className="font-semibold text-cyan-300 hover:text-white">تعرّف على المنصة ←</Link>
+            {COMMERCE_PUBLIC_URL && (
+              <a href={COMMERCE_PUBLIC_URL} rel="noopener" className="inline-flex items-center gap-2 font-semibold text-cyan-300 hover:text-white">زيارة موقع المنصة <ExternalLink size={15} aria-hidden="true" /></a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-white/60 sm:px-8">
           <p>© {new Date().getFullYear()} ألفا بيتا — جميع الحقوق محفوظة</p>
           <p className="flex gap-4">
-            <Link to="/contact" className="transition-colors hover:text-indigo-300">تواصل معنا</Link>
-            <Link to="/request-quote" className="transition-colors hover:text-indigo-300">اطلب عرض سعر</Link>
+            <Link to="/contact" className="transition-colors hover:text-white">تواصل معنا</Link>
+            <Link to="/request-quote" className="transition-colors hover:text-white">اطلب عرض سعر</Link>
           </p>
         </div>
       </div>

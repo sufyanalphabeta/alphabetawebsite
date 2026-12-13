@@ -1,0 +1,224 @@
+// Pre-renders /software and every published product page into dist/.
+//
+//   node scripts/prerender.mjs            (after `vite build` and the SSR build)
+//
+// Environment:
+//   PRERENDER_CMS_URL  CMS address used during the build only (e.g. an internal
+//                      http://cms:1337). Defaults to VITE_STRAPI_URL. Never
+//                      written to the browser bundle; checked below.
+//   VITE_STRAPI_URL    Public CMS address (media URLs in the markup use it).
+//   VITE_PUBLIC_URL    Public site origin, for canonical / og:url tags and the
+//                      sitemap (non-https values fall back to the origin of
+//                      public/sitemap.xml).
+//   SITEMAP_EXCLUDE_SLUGS  comma list of published products to keep out of
+//                      sitemap.xml (e.g. legacy duplicates awaiting cleanup).
+//
+// The build fails (exit 1) when the CMS cannot be reached, returns no
+// published products, or any page renders with an error, a not-found state or
+// a failed CMS request: a partial set of pages is never written.
+//
+// Also rewrites dist/sitemap.xml: the fixed pages of public/sitemap.xml plus
+// one entry per published product that is indexable (no SEO no_index, no
+// canonical pointing elsewhere, not a test/demo slug, not excluded).
+//
+// Output: dist/software.html and dist/software/<slug>.html with
+// <div id="root" data-prerendered>, served by nginx `try_files $uri $uri.html`.
+// The browser hydrates them in place and reloads live CMS data (app/main.tsx),
+// so a page edited after the build shows fresh content once data arrives, and
+// an unpublished product shows the not-found page.
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const distDir = join(webRoot, "dist");
+const ssrEntry = join(webRoot, "dist-ssr", "prerender-entry.js");
+const reportFile = join(webRoot, "dist-ssr", "prerender-report.json");
+
+const log = (msg) => console.log(`[prerender] ${msg}`);
+function fail(msg) {
+  console.error(`[prerender] FAILED: ${msg}`);
+  console.error("[prerender] The build stops here so that incomplete pages are never published.");
+  process.exit(1);
+}
+
+const trimSlash = (v) => (v ?? "").trim().replace(/\/+$/, "");
+const publicCms = trimSlash(process.env.VITE_STRAPI_URL);
+const buildCms = trimSlash(process.env.PRERENDER_CMS_URL) || publicCms;
+const publicSite = trimSlash(process.env.VITE_PUBLIC_URL);
+if (!buildCms) fail("no CMS address: set PRERENDER_CMS_URL or VITE_STRAPI_URL");
+if (!publicCms) fail("VITE_STRAPI_URL is not set: media URLs in the pages would be wrong");
+process.env.PRERENDER_CMS_URL = buildCms; // read by app/lib/strapi.ts in the server bundle
+
+// ── 1. Published product list ────────────────────────────────────────────────
+async function fetchJson(url, attempts = 3) {
+  let lastError;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { accept: "application/json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (error) {
+      lastError = error;
+      if (i < attempts) await new Promise((r) => setTimeout(r, 2000 * i));
+    }
+  }
+  throw lastError;
+}
+
+const products = [];
+for (let page = 1; ; page++) {
+  const url = `${buildCms}/api/software-products?fields[0]=slug&fields[1]=name_ar&fields[2]=updatedAt`
+    + `&filters[publishedAt][$notNull]=true&sort[0]=slug:asc&pagination[page]=${page}&pagination[pageSize]=100`;
+  let body;
+  try {
+    body = await fetchJson(url);
+  } catch (error) {
+    fail(`cannot read the published product list from the CMS (${error.message}).`);
+  }
+  if (!Array.isArray(body?.data)) fail("unexpected CMS response for software-products (no data array)");
+  products.push(...body.data);
+  const pageCount = body.meta?.pagination?.pageCount ?? 1;
+  if (page >= pageCount) break;
+}
+if (products.length === 0) fail("the CMS returned no published software products");
+for (const p of products) {
+  if (typeof p.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)) fail(`invalid product slug: ${JSON.stringify(p.slug)}`);
+}
+log(`${products.length} published products: ${products.map((p) => p.slug).join(", ")}`);
+
+// ── 2. Render ────────────────────────────────────────────────────────────────
+const { render } = await import(pathToFileURL(ssrEntry).href).catch((error) => fail(`cannot load ${ssrEntry}: ${error.message}`));
+const template = await readFile(join(distDir, "index.html"), "utf8");
+if (!template.includes('<div id="root"></div>')) fail("dist/index.html has no empty #root container");
+if (!/<title>[\s\S]*?<\/title>/.test(template)) fail("dist/index.html has no <title>");
+
+const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escText = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function headTags(route, seo) {
+  // Marked data-seo-managed so the client-side useSeo() updates or replaces them.
+  const m = 'data-seo-managed="true"';
+  const rawCanonical = seo.canonical ?? route;
+  const canonical = rawCanonical.startsWith("/") ? (publicSite ? `${publicSite}${rawCanonical}` : rawCanonical) : rawCanonical;
+  const meta = (attr, key, value) => (value ? `<meta ${attr}="${key}" content="${escAttr(value)}" ${m} />` : "");
+  return [
+    meta("name", "description", seo.description),
+    meta("name", "robots", seo.noIndex ? "noindex, nofollow" : null),
+    meta("property", "og:title", seo.ogTitle ?? seo.title),
+    meta("property", "og:description", seo.ogDescription ?? seo.description),
+    meta("property", "og:type", seo.ogType ?? "website"),
+    meta("property", "og:image", seo.ogImage),
+    meta("property", "og:url", canonical),
+    meta("name", "twitter:card", seo.twitterCard ?? "summary_large_image"),
+    meta("name", "twitter:title", seo.ogTitle ?? seo.title),
+    meta("name", "twitter:description", seo.ogDescription ?? seo.description),
+    meta("name", "twitter:image", seo.ogImage),
+    canonical ? `<link rel="canonical" href="${escAttr(canonical)}" ${m} />` : "",
+    seo.jsonLd ? `<script type="application/ld+json" ${m}>${JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c")}</script>` : "",
+  ].filter(Boolean).join("\n    ");
+}
+
+const routes = [
+  { route: "/software", expect: null },
+  ...products.map((p) => ({ route: `/software/${p.slug}`, expect: p.name_ar, product: p })),
+];
+const staticSitemap = await readFile(join(webRoot, "public", "sitemap.xml"), "utf8");
+const staticLocs = [...staticSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+if (staticLocs.length === 0) fail("public/sitemap.xml has no <loc> entries");
+const staticOrigin = new URL(staticLocs[0]).origin;
+const sitemapProducts = [];
+const sitemapSkipped = [];
+const excludeSlugs = new Set((process.env.SITEMAP_EXCLUDE_SLUGS ?? "").split(",").map((v) => v.trim()).filter(Boolean));
+const TEST_SLUG = /(^|-)(test|testing|demo|sample|dummy|tmp|temp|draft|copy)(-|$)/;
+const pages = [];
+const report = [];
+for (const { route, expect, product } of routes) {
+  let result;
+  try {
+    result = await render(route);
+  } catch (error) {
+    fail(`${route}: render threw ${error.stack ?? error.message}`);
+  }
+  const failedFetches = result.fetches.filter((f) => f.error);
+  if (result.status !== "ok") fail(`${route}: route state "${result.status}"${result.error ? ` (${result.error})` : ""}`);
+  if (failedFetches.length) fail(`${route}: CMS request failed: ${failedFetches.map((f) => `${f.path} → ${f.error}`).join("; ")}`);
+  if (!result.seo?.title) fail(`${route}: page did not set its SEO title`);
+  if (!/<h1[\s>]/.test(result.html)) fail(`${route}: rendered markup has no <h1>`);
+  if (expect && !result.html.includes(escText(expect))) fail(`${route}: product name "${expect}" missing from markup`);
+
+  let html = template.replace('<div id="root"></div>', `<div id="root" data-prerendered="">${result.html}</div>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(result.seo.title)}</title>\n    ${headTags(route, result.seo)}`);
+  pages.push({ route, file: join(distDir, `${route.slice(1)}.html`), html });
+  report.push({ route, bytes: Buffer.byteLength(html), title: result.seo.title, cmsRequests: result.fetches.length });
+  if (product) {
+    const canonical = result.seo.canonical;
+    const ownUrl = (value) => {
+      if (!value) return true;
+      const origin = publicSite || staticOrigin;
+      try {
+        const url = new URL(value, origin);
+        return url.href === new URL(route, origin).href;
+      } catch {
+        return false;
+      }
+    };
+    const reason = result.seo.noIndex ? "SEO no_index"
+      : !ownUrl(canonical) ? `canonical points to ${canonical}`
+      : excludeSlugs.has(product.slug) ? "SITEMAP_EXCLUDE_SLUGS"
+      : TEST_SLUG.test(product.slug) ? "test/demo slug" : null;
+    if (reason) sitemapSkipped.push({ slug: product.slug, reason });
+    else sitemapProducts.push({ route, lastmod: /^\d{4}-\d{2}-\d{2}/.test(product.updatedAt ?? "") ? product.updatedAt.slice(0, 10) : null });
+  }
+  log(`ok ${route} (${Buffer.byteLength(html)} bytes, ${result.fetches.length} CMS requests)`);
+}
+
+// ── 3. Sitemap (fixed pages from public/sitemap.xml + indexable products) ────
+const siteOrigin = /^https:\/\//.test(publicSite) ? new URL(publicSite).origin : staticOrigin;
+const fixedPaths = staticLocs.map((loc) => new URL(loc).pathname).filter((p) => !p.startsWith("/software/"));
+const escXml = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const urlEntry = (path, lastmod) => `  <url><loc>${escXml(siteOrigin + path)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
+const softwareIndex = fixedPaths.indexOf("/software");
+if (softwareIndex < 0) fail("public/sitemap.xml must list /software");
+const entries = fixedPaths.map((p) => urlEntry(p));
+entries.splice(softwareIndex + 1, 0, ...sitemapProducts.map((p) => urlEntry(p.route, p.lastmod)));
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
+if (new Set(entries).size !== entries.length) fail("sitemap would contain duplicate URLs");
+log(`sitemap: ${fixedPaths.length} fixed pages + ${sitemapProducts.length} products on ${siteOrigin}`
+  + (sitemapSkipped.length ? `; left out: ${sitemapSkipped.map((s) => `${s.slug} (${s.reason})`).join(", ")}` : ""));
+
+// ── 4. Write (only after every page rendered) ────────────────────────────────
+await rm(join(distDir, "software"), { recursive: true, force: true });
+await rm(join(distDir, "software.html"), { force: true });
+for (const page of pages) {
+  await mkdir(dirname(page.file), { recursive: true });
+  await writeFile(`${page.file}.tmp`, page.html);
+  await rename(`${page.file}.tmp`, page.file);
+}
+
+await writeFile(join(distDir, "sitemap.xml.tmp"), sitemapXml);
+await rename(join(distDir, "sitemap.xml.tmp"), join(distDir, "sitemap.xml"));
+
+// ── 5. Leak check over everything that will be served ────────────────────────
+const forbidden = new Set(["PRERENDER_CMS_URL", "REBUILD_WEBHOOK_SECRET", "dist-ssr"]);
+if (buildCms !== publicCms) forbidden.add(buildCms);
+for (const name of ["REBUILD_WEBHOOK_SECRET", "STRAPI_API_TOKEN", "SMTP_PASS", "ADMIN_JWT_SECRET", "JWT_SECRET", "API_TOKEN_SALT", "APP_KEYS", "DATABASE_PASSWORD"]) {
+  const value = process.env[name];
+  if (value && value.length >= 8) forbidden.add(value);
+}
+async function* walk(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) yield* walk(full);
+    else if (/\.(html|js|mjs|css|json|txt|xml|map|webmanifest)$/.test(entry.name)) yield full;
+  }
+}
+for await (const file of walk(distDir)) {
+  const text = await readFile(file, "utf8");
+  for (const needle of forbidden) {
+    if (text.includes(needle)) fail(`leak check: ${relative(webRoot, file)} contains a build-only value (${needle === buildCms ? "the internal CMS address" : needle.length > 24 ? "a secret value" : needle})`);
+  }
+}
+
+await writeFile(reportFile, JSON.stringify({ generatedAt: new Date().toISOString(), products: products.length, pages: report, sitemap: { origin: siteOrigin, products: sitemapProducts, skipped: sitemapSkipped } }, null, 2));
+log(`done: ${pages.length} pages written, leak check passed (${forbidden.size} build-only values checked)`);

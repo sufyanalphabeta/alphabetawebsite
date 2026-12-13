@@ -1,0 +1,38 @@
+=== rollback
+[2026-12-11T10:58:42Z] live version 9cb7e051b530 kept as alphabeta-web-rollback:latest
+[2026-12-11T10:58:42Z] building web (stamp 20261211T105842-3015)
+[2026-12-11T10:58:50Z] candidate d99f222b54b6
+[2026-12-11T10:58:53Z] candidate pre-rendered products: alpha-care-insurance-system attendance-workforce-system rakiza-archive-system rakiza-erp-system rakiza-projects-system rakiza-restaurant-system tpa-medical-claims-system 
+[2026-12-11T10:58:56Z] candidate verified
+[2026-12-11T10:58:56Z] switching web to d99f222b54b6
+[2026-12-11T10:59:00Z] reloaded nginx
+[2026-12-11T10:59:08Z] public check http://127.0.0.1:8090/forced-failure-no-prerender → 200
+[2026-12-11T10:59:08Z] ROLLING BACK to 9cb7e051b530
+[2026-12-11T10:59:13Z] reloaded nginx
+[2026-12-11T10:59:18Z] previous version restored
+=== concurrent-b
+[2026-12-11T10:59:30Z] another rebuild is running (pid 3221); exiting
+=== portbusy
+[2026-12-11T11:00:00Z] live version 89326c820545 kept as alphabeta-web-rollback:latest
+[2026-12-11T11:00:00Z] building web (stamp 20261211T110000-3374)
+[2026-12-11T11:00:12Z] candidate 1a71621348a0
+[2026-12-11T11:00:13Z] CANDIDATE COULD NOT START (port 39080 busy?) — the live site was not touched
+=== stale
+[2026-12-11T11:00:16Z] removing stale lock of dead process 999999
+[2026-12-11T11:00:20Z] live version 89326c820545 kept as alphabeta-web-rollback:latest
+[2026-12-11T11:00:20Z] building web (stamp 20261211T110020-3427)
+[2026-12-11T11:00:32Z] candidate ed38d986827a
+[2026-12-11T11:00:34Z] candidate pre-rendered products: alpha-care-insurance-system attendance-workforce-system rakiza-archive-system rakiza-erp-system rakiza-projects-system rakiza-restaurant-system tpa-medical-claims-system 
+[2026-12-11T11:00:37Z] candidate verified
+[2026-12-11T11:00:37Z] switching web to ed38d986827a
+[2026-12-11T11:00:42Z] reloaded nginx
+[2026-12-11T11:00:48Z] NEW VERSION LIVE (ed38d986827a); previous kept as alphabeta-web-rollback:latest
+=== switch
+[2026-12-11T11:00:59Z] live version ed38d986827a kept as alphabeta-web-rollback:latest
+[2026-12-11T11:00:59Z] building web (stamp 20261211T110059-3580)
+[2026-12-11T11:01:09Z] candidate 5b265e0bd279
+[2026-12-11T11:01:11Z] candidate pre-rendered products: alpha-care-insurance-system attendance-workforce-system rakiza-archive-system rakiza-erp-system rakiza-projects-system rakiza-restaurant-system tpa-medical-claims-system 
+[2026-12-11T11:01:14Z] candidate verified
+[2026-12-11T11:01:14Z] switching web to 5b265e0bd279
+[2026-12-11T11:01:20Z] reloaded nginx
+[2026-12-11T11:01:23Z] NEW VERSION LIVE (5b265e0bd279); previous kept as alphabeta-web-rollback:latest

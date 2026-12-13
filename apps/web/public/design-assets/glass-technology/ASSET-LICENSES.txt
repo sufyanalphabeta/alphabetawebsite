@@ -1,0 +1,25 @@
+AlfaBeta Design Lab - generated glass technology candidates
+
+Status: Candidate only. Not approved for the production website.
+These four SVG exports are stored as visual candidates after background removal.
+Commercial usage approval and final model provenance are still required before production use.
+
+Files:
+- layered-glass-platforms.svg
+- glass-database.svg
+- glass-sphere.svg
+- glass-cybersecurity-shield.svg
+
+Source: Adobe Firefly generated and background-removed image exports supplied locally.
+Original source files: ../../../../../screenshots/watermarked_img_2031237921033221000.webp and its numbered SVG variants.
+Export dimensions: 200 × 200 SVG presentation size.
+License: Adobe Firefly terms apply; verify the account entitlement and commercial usage for the actual exported assets.
+Terms: https://www.adobe.com/legal/terms.html
+Firefly commercial-use FAQ: https://helpx.adobe.com/firefly/faq.html
+
+Additional product illustrations:
+- 20 individual transparent SVG illustrations were supplied in the same source folder.
+- Optimized WebP preview copies are in products/; original numbered SVG files were not modified.
+- The source collection board is 1.svg. The individual export 11.svg was not supplied; collection item 10 is therefore not included in the live product-art mapping.
+- Every new illustration remains Candidate and is labelled as a visual concept, not a real product screenshot or confirmed hardware specification.
+- Source: user-supplied Adobe Firefly exports. License: Adobe Firefly terms apply; verify account entitlement and commercial usage before production approval.

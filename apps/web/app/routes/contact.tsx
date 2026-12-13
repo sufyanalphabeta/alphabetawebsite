@@ -3,11 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
 import { createEntry, getCollection, getSingle } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
-import { Button, Card, Container, cx, PageHero } from "~/components/ui";
+import { Button, Card, Container, CorporatePageHero, cx } from "~/components/ui";
 import type { Page, SiteSetting } from "~/lib/types";
 
-const FIELD =
-  "w-full rounded-lg border border-slate-200 bg-card px-4 py-3 text-[0.95rem] text-slate-700 placeholder:text-slate-400 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-100";
+const FIELD = "ab-field";
 
 export const Route = createFileRoute("/contact")({
   loader: async () => {
@@ -19,11 +18,24 @@ export const Route = createFileRoute("/contact")({
     ]);
     return { page, setting };
   },
+  validateSearch: (search: Record<string, unknown>): { topic?: ContactTopic } =>
+    search.topic === "commerce" ? { topic: "commerce" } : {},
   component: ContactPage,
 });
 
+type ContactTopic = "commerce";
+const TOPICS: Record<ContactTopic, { label: string; subject: string; placeholder: string }> = {
+  commerce: {
+    label: "منصة AlfaBeta Commerce",
+    subject: "استفسار عن منصة AlfaBeta Commerce",
+    placeholder: "أخبرنا عن نشاطك التجاري ونوع المتجر الذي تريد إطلاقه *",
+  },
+};
+
 function ContactPage() {
   const { page, setting } = Route.useLoaderData();
+  const { topic } = Route.useSearch();
+  const topicInfo = topic ? TOPICS[topic] : undefined;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useSeo({
@@ -40,7 +52,7 @@ function ContactPage() {
         full_name:  String(fd.get("name") ?? ""),
         email:      String(fd.get("email") ?? ""),
         message:    String(fd.get("message") ?? ""),
-        subject:    "رسالة من صفحة تواصل معنا",
+        subject:    topicInfo?.subject ?? "رسالة من صفحة تواصل معنا",
         source_url: window.location.href,
         locale:     "ar",
       });
@@ -51,43 +63,49 @@ function ContactPage() {
   }
 
   return (
-    <main>
-      <PageHero
+    <main className="ab-page">
+      <CorporatePageHero
+        eyebrow="CONTACT US"
         title={page?.title ?? "تواصل معنا"}
-        titleEn="CONTACT US"
-        subtitle="فريقنا جاهز للإجابة عن استفساراتك — مبيعات، دعم فني، أو شراكات"
+        description="فريقنا جاهز للإجابة عن استفساراتك — مبيعات، دعم فني، أو شراكات"
       />
 
-      <Container className="grid max-w-5xl gap-8 py-14 lg:grid-cols-5">
+      <Container className="ab-contact-layout grid max-w-5xl gap-8 py-10 sm:py-14 lg:grid-cols-5">
         {/* Contact info */}
         <div className="space-y-4 lg:col-span-2">
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
-              <Phone size={19} className="text-primary-600" />
-            </span>
-            <div>
-              <p className="text-xs text-slate-400">الهاتف</p>
-              <p dir="ltr" className="font-bold text-primary-900">{setting?.phone_primary ?? "+218 91 000 0000"}</p>
-            </div>
-          </Card>
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
-              <Mail size={19} className="text-primary-600" />
-            </span>
-            <div>
-              <p className="text-xs text-slate-400">البريد الإلكتروني</p>
-              <p dir="ltr" className="font-bold text-primary-900">{setting?.primary_email ?? "info@alphabeta.ly"}</p>
-            </div>
-          </Card>
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
-              <MapPin size={19} className="text-primary-600" />
-            </span>
-            <div>
-              <p className="text-xs text-slate-400">المقر الرئيسي</p>
-              <p className="font-bold text-primary-900">طرابلس، ليبيا</p>
-            </div>
-          </Card>
+          {setting?.phone_primary && (
+            <Card className="ab-card flex items-center gap-4 p-5">
+              <span className="ab-contact-icon">
+                <Phone size={19} className="text-primary-600" />
+              </span>
+              <div>
+                <p className="text-xs text-slate-500">الهاتف</p>
+                <p dir="ltr" className="font-bold text-primary-900">{setting.phone_primary}</p>
+              </div>
+            </Card>
+          )}
+          {setting?.primary_email && (
+            <Card className="ab-card flex items-center gap-4 p-5">
+              <span className="ab-contact-icon">
+                <Mail size={19} className="text-primary-600" />
+              </span>
+              <div>
+                <p className="text-xs text-slate-500">البريد الإلكتروني</p>
+                <p dir="ltr" className="font-bold text-primary-900">{setting.primary_email}</p>
+              </div>
+            </Card>
+          )}
+          {setting?.address_ar && (
+            <Card className="ab-card flex items-center gap-4 p-5">
+              <span className="ab-contact-icon">
+                <MapPin size={19} className="text-primary-600" />
+              </span>
+              <div>
+                <p className="text-xs text-slate-500">المقر الرئيسي</p>
+                <p className="font-bold text-primary-900">{setting.address_ar}</p>
+              </div>
+            </Card>
+          )}
         </div>
 
         {/* Form */}
@@ -101,13 +119,19 @@ function ContactPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-card p-7 shadow-card"
+              className="ab-contact-form ab-card space-y-4 p-5 sm:p-7"
             >
+              {topicInfo && (
+                <p className="ab-contact-topic">موضوع الاستفسار: <b>{topicInfo.label}</b></p>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
-                <input name="name" placeholder="الاسم *" required className={FIELD} />
-                <input name="email" type="email" placeholder="البريد الإلكتروني *" required className={FIELD} />
+                <label className="sr-only" htmlFor="contact-name">الاسم</label>
+                <input id="contact-name" name="name" autoComplete="name" placeholder="الاسم *" required className={FIELD} />
+                <label className="sr-only" htmlFor="contact-email">البريد الإلكتروني</label>
+                <input id="contact-email" name="email" type="email" autoComplete="email" placeholder="البريد الإلكتروني *" required className={FIELD} />
               </div>
-              <textarea name="message" placeholder="رسالتك *" rows={6} required className={FIELD} />
+              <label className="sr-only" htmlFor="contact-message">الرسالة</label>
+              <textarea id="contact-message" name="message" placeholder={topicInfo?.placeholder ?? "رسالتك *"} rows={6} required className={FIELD} />
               {status === "error" && (
                 <p className="text-sm text-red-600">تعذر إرسال الرسالة، يرجى المحاولة مرة أخرى.</p>
               )}
@@ -116,7 +140,7 @@ function ContactPage() {
                 disabled={status === "sending"}
                 variant="accent"
                 size="lg"
-                className={cx("w-full", status === "sending" && "cursor-wait opacity-60")}
+                className={cx("ab-button ab-button-primary w-full", status === "sending" && "cursor-wait opacity-60")}
               >
                 {status === "sending" ? "جارٍ الإرسال…" : "إرسال الرسالة"}
               </Button>

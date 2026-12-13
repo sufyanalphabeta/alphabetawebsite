@@ -4,8 +4,7 @@ import { createEntry } from "~/lib/strapi";
 import { Button, cx } from "~/components/ui";
 import type { SoftwareProduct } from "~/lib/types";
 
-const FIELD =
-  "w-full rounded-lg border border-slate-200 bg-card px-4 py-3 text-[0.95rem] text-slate-700 placeholder:text-slate-400 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-100";
+const FIELD = "ab-field";
 
 export interface RequestFormProps {
   /** "demo" | "quote" — controls labels and the submission subject */
@@ -62,7 +61,7 @@ export function RequestForm({ kind, products, preselectedSlug }: RequestFormProp
 
   if (status === "sent") {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-10 text-center">
+      <div className="ab-form-success">
         <CheckCircle2 size={40} className="mx-auto text-emerald-600" />
         <p className="mt-4 text-lg font-bold text-emerald-700">تم استلام طلبك بنجاح</p>
         <p className="mt-1 text-sm text-slate-500">سيتواصل معك فريقنا في أقرب وقت.</p>
@@ -72,29 +71,35 @@ export function RequestForm({ kind, products, preselectedSlug }: RequestFormProp
 
   return (
     <>
-      <header className="mb-8 text-center">
-        <p className="text-xs font-semibold tracking-widest text-royal-500">{copy.title_en}</p>
-        <h1 className="mt-1 text-3xl font-bold text-primary-900">{copy.title_ar}</h1>
-        <p className="mt-3 text-slate-500">{copy.intro}</p>
+      <header className="ab-request-form-heading">
+        <p className="ab-page-eyebrow">{copy.title_en}</p>
+        <h1 className="ab-page-title">{copy.title_ar}</h1>
+        <p className="ab-page-lead">{copy.intro}</p>
       </header>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-card p-7 shadow-card"
+        className="ab-request-form ab-card space-y-4 p-5 sm:p-7"
       >
-        <select name="product" defaultValue={preselectedSlug ?? ""} className={FIELD}>
+        <label className="sr-only" htmlFor={`request-${kind}-product`}>النظام (اختياري)</label>
+        <select id={`request-${kind}-product`} name="product" defaultValue={preselectedSlug ?? ""} className={FIELD}>
           <option value="">— اختر النظام (اختياري) —</option>
           {products.map((p) => (
             <option key={p.id} value={p.slug}>{p.name_ar}</option>
           ))}
         </select>
         <div className="grid gap-4 sm:grid-cols-2">
-          <input name="name" placeholder="الاسم الكامل *" required className={FIELD} />
-          <input name="company" placeholder="اسم المؤسسة" className={FIELD} />
-          <input name="email" type="email" placeholder="البريد الإلكتروني *" required className={FIELD} />
-          <input name="phone" type="tel" placeholder="رقم الهاتف" className={FIELD} />
+          <label className="sr-only" htmlFor={`request-${kind}-name`}>الاسم الكامل</label>
+          <input id={`request-${kind}-name`} name="name" autoComplete="name" placeholder="الاسم الكامل *" required className={FIELD} />
+          <label className="sr-only" htmlFor={`request-${kind}-company`}>اسم المؤسسة</label>
+          <input id={`request-${kind}-company`} name="company" autoComplete="organization" placeholder="اسم المؤسسة" className={FIELD} />
+          <label className="sr-only" htmlFor={`request-${kind}-email`}>البريد الإلكتروني</label>
+          <input id={`request-${kind}-email`} name="email" type="email" autoComplete="email" placeholder="البريد الإلكتروني *" required className={FIELD} />
+          <label className="sr-only" htmlFor={`request-${kind}-phone`}>رقم الهاتف</label>
+          <input id={`request-${kind}-phone`} name="phone" type="tel" autoComplete="tel" placeholder="رقم الهاتف" className={FIELD} />
         </div>
-        <textarea name="message" placeholder="أخبرنا عن احتياجك *" rows={5} required className={FIELD} />
+        <label className="sr-only" htmlFor={`request-${kind}-message`}>تفاصيل الاحتياج</label>
+        <textarea id={`request-${kind}-message`} name="message" placeholder="أخبرنا عن احتياجك *" rows={5} required className={FIELD} />
 
         {status === "error" && (
           <p className="text-sm text-red-600">
@@ -105,7 +110,7 @@ export function RequestForm({ kind, products, preselectedSlug }: RequestFormProp
         <Button
           type="submit"
           disabled={status === "sending"}
-          variant="accent"
+          variant="primary"
           size="lg"
           className={cx("w-full", status === "sending" && "cursor-wait opacity-60")}
         >

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /design-lab
+
+Sitemap: https://alphabeta.com.ly/sitemap.xml

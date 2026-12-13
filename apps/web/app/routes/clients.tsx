@@ -89,7 +89,7 @@ function ClientsPage() {
                   <div className="min-w-0">
                     <h2 className="font-bold text-primary-900">{client.name_ar}</h2>
                     {client.name_en && (
-                      <p dir="ltr" className="truncate text-start text-xs text-slate-400">{client.name_en}</p>
+                      <p dir="ltr" className="truncate text-start text-xs text-slate-500">{client.name_en}</p>
                     )}
                   </div>
                   {client.is_featured && <Badge tone="accent" className="ms-auto shrink-0">مميز</Badge>}
@@ -108,7 +108,7 @@ function ClientsPage() {
 
                 {(client.software_products?.length ?? 0) > 0 && (
                   <div className="mt-5 border-t border-slate-100 pt-4">
-                    <p className="mb-2 text-xs font-semibold text-slate-400">الأنظمة المستخدمة</p>
+                    <p className="mb-2 text-xs font-semibold text-slate-500">الأنظمة المستخدمة</p>
                     <div className="flex flex-wrap gap-2">
                       {client.software_products!.map((p) => (
                         <Link

@@ -1,0 +1,12 @@
+# Settings for deployment/rebuild/rebuild-web.sh (copy to /etc/alphabeta/rebuild-web.conf, mode 644, owner root).
+# KEY=VALUE only; the file is parsed, never executed, and only these keys are read.
+REBUILD_WORKDIR=/path/to/alphabeta-corporate
+COMPOSE_FILE=docker-compose.prod.yml
+ENV_FILE=.env.production
+WEB_SERVICE=web
+PROXY_SERVICE=nginx
+PUBLIC_CHECK_URL=https://alphabeta.com.ly/software
+# Omit ROLLBACK_IMAGE to derive a dedicated tag from the Compose project and web service.
+# Shared by the service and manual runs. Use a local Linux filesystem.
+STATE_DIR=/var/lib/alphabeta-rebuild
+DRAIN_SECONDS=5

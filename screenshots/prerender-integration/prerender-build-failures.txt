@@ -1,0 +1,22 @@
+== CMS unreachable (connection refused)
+exit=1
+[prerender] FAILED: cannot read the published product list from the CMS (fetch failed).
+[prerender] The build stops here so that incomplete pages are never published.
+== CMS down (503)
+exit=1
+[prerender] FAILED: cannot read the published product list from the CMS (HTTP 503).
+[prerender] The build stops here so that incomplete pages are never published.
+== CMS 500 on download-items (secondary section)
+exit=1
+[prerender] FAILED: /software/alpha-care-insurance-system: CMS request failed: /api/download-items → HTTP 500
+[prerender] The build stops here so that incomplete pages are never published.
+== CMS 500 on product detail
+exit=1
+[prerender] FAILED: /software/alpha-care-insurance-system: route state "error" (Strapi 500: /api/software-products)
+[prerender] The build stops here so that incomplete pages are never published.
+== all products unpublished (zero)
+exit=1
+[prerender] FAILED: the CMS returned no published software products
+[prerender] The build stops here so that incomplete pages are never published.
+== dist unchanged after failures:
+dist/software.html: OK

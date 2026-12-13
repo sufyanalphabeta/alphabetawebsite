@@ -20,7 +20,9 @@ import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as IndustriesRouteImport } from './routes/industries'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DownloadsRouteImport } from './routes/downloads'
+import { Route as DesignLabRouteImport } from './routes/design-lab'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CommerceRouteImport } from './routes/commerce'
 import { Route as ClientsRouteImport } from './routes/clients'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -83,9 +85,19 @@ const DownloadsRoute = DownloadsRouteImport.update({
   path: '/downloads',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DesignLabRoute = DesignLabRouteImport.update({
+  id: '/design-lab',
+  path: '/design-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommerceRoute = CommerceRouteImport.update({
+  id: '/commerce',
+  path: '/commerce',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClientsRoute = ClientsRouteImport.update({
@@ -123,7 +135,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/clients': typeof ClientsRoute
+  '/commerce': typeof CommerceRoute
   '/contact': typeof ContactRoute
+  '/design-lab': typeof DesignLabRoute
   '/downloads': typeof DownloadsRoute
   '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
@@ -143,7 +157,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/clients': typeof ClientsRoute
+  '/commerce': typeof CommerceRoute
   '/contact': typeof ContactRoute
+  '/design-lab': typeof DesignLabRoute
   '/downloads': typeof DownloadsRoute
   '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
@@ -164,7 +180,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/clients': typeof ClientsRoute
+  '/commerce': typeof CommerceRoute
   '/contact': typeof ContactRoute
+  '/design-lab': typeof DesignLabRoute
   '/downloads': typeof DownloadsRoute
   '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
@@ -186,7 +204,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/clients'
+    | '/commerce'
     | '/contact'
+    | '/design-lab'
     | '/downloads'
     | '/faq'
     | '/industries'
@@ -206,7 +226,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/clients'
+    | '/commerce'
     | '/contact'
+    | '/design-lab'
     | '/downloads'
     | '/faq'
     | '/industries'
@@ -226,7 +248,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/clients'
+    | '/commerce'
     | '/contact'
+    | '/design-lab'
     | '/downloads'
     | '/faq'
     | '/industries'
@@ -247,7 +271,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ClientsRoute: typeof ClientsRoute
+  CommerceRoute: typeof CommerceRoute
   ContactRoute: typeof ContactRoute
+  DesignLabRoute: typeof DesignLabRoute
   DownloadsRoute: typeof DownloadsRoute
   FaqRoute: typeof FaqRoute
   IndustriesRoute: typeof IndustriesRoute
@@ -343,11 +369,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/design-lab': {
+      id: '/design-lab'
+      path: '/design-lab'
+      fullPath: '/design-lab'
+      preLoaderRoute: typeof DesignLabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/commerce': {
+      id: '/commerce'
+      path: '/commerce'
+      fullPath: '/commerce'
+      preLoaderRoute: typeof CommerceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clients': {
@@ -399,7 +439,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ClientsRoute: ClientsRoute,
+  CommerceRoute: CommerceRoute,
   ContactRoute: ContactRoute,
+  DesignLabRoute: DesignLabRoute,
   DownloadsRoute: DownloadsRoute,
   FaqRoute: FaqRoute,
   IndustriesRoute: IndustriesRoute,

@@ -61,7 +61,7 @@ function TestimonialsPage() {
                   </span>
                   <div>
                     <p className="font-bold text-primary-900">{t.customer_name_ar}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       {[t.position_ar, t.company_ar ?? t.client?.name_ar].filter(Boolean).join(" — ")}
                     </p>
                   </div>

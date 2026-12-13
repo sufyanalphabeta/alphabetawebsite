@@ -54,9 +54,9 @@ function StoryTimeline({ story }: { story: SuccessStory }) {
             <div>
               <p className="font-bold text-primary-900">
                 {label}
-                <span className="ms-2 text-[0.65rem] font-semibold uppercase tracking-wider text-slate-300">{labelEn}</span>
+                <span className="ms-2 text-[0.65rem] font-semibold uppercase tracking-wider text-slate-500">{labelEn}</span>
               </p>
-              <p className="text-[0.65rem] font-semibold text-slate-300">المرحلة {i + 1} من {steps.length}</p>
+              <p className="text-[0.65rem] font-semibold text-slate-500">المرحلة {i + 1} من {steps.length}</p>
             </div>
           </div>
           <p className="mt-3 text-sm leading-loose text-slate-600">{texts[key]}</p>

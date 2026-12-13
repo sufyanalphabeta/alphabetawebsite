@@ -1,0 +1,38 @@
+[
+ {
+  "route": "/software",
+  "mode": "no-JS pre-rendered",
+  "dir": "rtl",
+  "lang": "ar",
+  "h1": "منظومة البرمجيات",
+  "imgs": 8,
+  "glass": true,
+  "overflow": false
+ },
+ {
+  "route": "/software",
+  "mode": "dark + toggle",
+  "darkOnLoad": true,
+  "afterToggle": false,
+  "toggledBack": true,
+  "imagesLoaded": "8/8"
+ },
+ {
+  "route": "/software/rakiza-erp-system",
+  "mode": "no-JS pre-rendered",
+  "dir": "rtl",
+  "lang": "ar",
+  "h1": "نظام الركيزة للتجارة وإدارة المخازن",
+  "imgs": 1,
+  "glass": true,
+  "overflow": false
+ },
+ {
+  "route": "/software/rakiza-erp-system",
+  "mode": "dark + toggle",
+  "darkOnLoad": true,
+  "afterToggle": false,
+  "toggledBack": true,
+  "imagesLoaded": "1/1"
+ }
+]

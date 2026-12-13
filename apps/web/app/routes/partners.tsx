@@ -43,7 +43,7 @@ function PartnerCard({ partner }: { partner: Partner }) {
         <div className="min-w-0">
           <h3 className="font-bold text-primary-900">{partner.name_ar}</h3>
           {partner.name_en && (
-            <p dir="ltr" className="truncate text-start text-xs text-slate-400">{partner.name_en}</p>
+            <p dir="ltr" className="truncate text-start text-xs text-slate-500">{partner.name_en}</p>
           )}
         </div>
         {partner.partner_type && (

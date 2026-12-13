@@ -48,7 +48,7 @@ function IndustriesPage() {
                 </span>
                 <h2 className="mt-3 font-bold text-primary-900">{industry.name_ar}</h2>
                 {industry.name_en && (
-                  <p dir="ltr" className="text-xs text-slate-400">{industry.name_en}</p>
+                  <p dir="ltr" className="text-xs text-slate-500">{industry.name_en}</p>
                 )}
                 {industry.description_ar && (
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-500">{industry.description_ar}</p>

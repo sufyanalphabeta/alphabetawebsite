@@ -207,7 +207,7 @@ export function DashboardMockup({
         <span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-primary-solid px-1.5 text-[0.6rem] font-bold text-white">
           {config.appName}
         </span>
-        <span className="hidden items-center gap-1.5 rounded-lg bg-surface px-3 py-1 text-[0.65rem] text-slate-400 sm:flex">
+        <span className="hidden items-center gap-1.5 rounded-lg bg-surface px-3 py-1 text-[0.65rem] text-slate-500 sm:flex">
           <Search size={11} /> بحث سريع…
         </span>
         <span className="ms-auto relative">
@@ -226,7 +226,7 @@ export function DashboardMockup({
               className={
                 i === 0
                   ? "rounded-lg bg-primary-solid px-3 py-1.5 text-[0.65rem] font-semibold text-white"
-                  : "rounded-lg px-3 py-1.5 text-[0.65rem] text-slate-400"
+                  : "rounded-lg px-3 py-1.5 text-[0.65rem] text-slate-500"
               }
             >
               {item}
@@ -245,7 +245,7 @@ export function DashboardMockup({
                   <span className="text-[0.55rem] font-bold text-emerald-600">{delta}</span>
                 </div>
                 <p className="mt-1.5 text-sm font-extrabold text-primary-900">{value}</p>
-                <p className="text-[0.55rem] text-slate-400">{label}</p>
+                <p className="text-[0.55rem] text-slate-500">{label}</p>
               </div>
             ))}
           </div>

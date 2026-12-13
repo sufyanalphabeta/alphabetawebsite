@@ -1,580 +1,310 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { Suspense, useState } from "react";
+import { Await, createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowLeft,
-  Building2,
-  CheckCircle2,
-  Clock,
-  Globe,
-  Headset,
-  HeartPulse,
-  Landmark,
-  MonitorCheck,
-  ShieldCheck,
-  ShoppingCart,
-  Sparkles,
-  Users,
-  Zap,
+  ArrowLeft, Building2, ClipboardCheck, Factory, Headphones,
+  HeartPulse, Landmark, Layers3,
+  Settings2, Store, Utensils, UsersRound,
 } from "lucide-react";
 import { getCollection, getSingle, mediaUrl } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
-import {
-  BrandWatermark,
-  Card,
-  Container,
-  CountUp,
-  EmptyState,
-  LinkButton,
-  Marquee,
-  Reveal,
-  Section,
-  SectionHeading,
-  Stars,
-  cx,
-} from "~/components/ui";
-import { DashboardMockup } from "~/components/DashboardMockup";
-import type {
-  Client,
-  Partner,
-  Service,
-  SiteSetting,
-  SoftwareProduct,
-  Testimonial,
-} from "~/lib/types";
+import { getSoftwareArtwork } from "~/lib/software-artwork";
+import { getAuthenticProductScreenshots } from "~/lib/software-media";
+import { Container, LinkButton, Reveal, cx } from "~/components/ui";
+import type { FaqItem, Industry, Service, SiteSetting, SoftwareProduct, StrapiImage } from "~/lib/types";
+
+interface HomePageContent {
+  hero?: { heading_ar?: string; subheading_ar?: string } | null;
+  seo_meta?: { meta_title_ar?: string; meta_description_ar?: string } | null;
+}
+
+interface HomeProduct extends SoftwareProduct {
+  main_image?: StrapiImage | null;
+  screenshots?: StrapiImage[] | null;
+}
+
+const safeCollection = async <T,>(promise: Promise<{ data: T[] }>): Promise<T[]> => {
+  try { return (await promise).data; } catch { return []; }
+};
+
+const PRODUCT_PARAMS = {
+  "sort[0]": "sort_order:asc", "populate[logo]": "true", "populate[main_image]": "true",
+  "populate[screenshots]": "true", "populate[category]": "true",
+  "filters[publishedAt][$notNull]": "true", "pagination[pageSize]": "100",
+};
+
+async function loadHomeSections() {
+  const [products, services, industries, faqs] = await Promise.all([
+    safeCollection(getCollection<HomeProduct>("software-products", PRODUCT_PARAMS)),
+    safeCollection(getCollection<Service>("services", {
+      "sort[0]": "sort_order:asc", "filters[publishedAt][$notNull]": "true", "pagination[pageSize]": "20",
+    })),
+    safeCollection(getCollection<Industry>("industries", {
+      "sort[0]": "sort_order:asc", "filters[publishedAt][$notNull]": "true", "pagination[pageSize]": "30",
+    })),
+    safeCollection(getCollection<FaqItem>("faq-items", {
+      "sort[0]": "sort_order:asc", "filters[publishedAt][$notNull]": "true",
+      "filters[is_featured][$eq]": "true", "pagination[pageSize]": "6",
+    })),
+  ]);
+  return { products, services, industries, faqs };
+}
 
 export const Route = createFileRoute("/")({
+  // Only the two small requests that feed the hero block the first render.
+  // Product, service, industry and FAQ sections stream in below the fold.
   loader: async () => {
-    const safe = async <T,>(p: Promise<{ data: T[] }>): Promise<T[]> => {
-      try { return (await p).data; } catch { return []; }
-    };
-    const [setting, products, clients, testimonials, partners, services] = await Promise.all([
-      getSingle<SiteSetting>("site-setting", { locale: "ar" }).then((r) => r.data).catch(() => null),
-      safe(getCollection<SoftwareProduct>("software-products", {
-        "sort[0]": "sort_order:asc",
-        "populate[logo]": "true",
-        "populate[category]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "6",
-      })),
-      safe(getCollection<Client>("clients", {
-        "sort[0]": "sort_order:asc",
-        "populate[logo]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "12",
-      })),
-      safe(getCollection<Testimonial>("testimonials", {
-        "sort[0]": "sort_order:asc",
-        "populate[image]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "3",
-      })),
-      safe(getCollection<Partner>("partners", {
-        "sort[0]": "sort_order:asc",
-        "populate[logo]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "8",
-      })),
-      safe(getCollection<Service>("services", {
-        "sort[0]": "sort_order:asc",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "4",
+    const sections = loadHomeSections();
+    const [setting, homePages] = await Promise.all([
+      getSingle<SiteSetting>("site-setting", { locale: "ar" }).then((response) => response.data).catch(() => null),
+      safeCollection(getCollection<HomePageContent>("pages", {
+        locale: "ar", "filters[page_type][$eq]": "home", "populate[hero]": "true",
+        "populate[seo_meta]": "true", "pagination[pageSize]": "1", "sort[0]": "updatedAt:desc",
       })),
     ]);
-    return { setting, products, clients, testimonials, partners, services };
+    return { setting, home: homePages[0], sections };
   },
   component: HomePage,
 });
 
-/* ── Static content (not from CMS) ──────────────────────────── */
-const SECTORS = [
-  { icon: ShieldCheck,  label: "التأمين" },
-  { icon: HeartPulse,   label: "الرعاية الصحية" },
-  { icon: Building2,    label: "ERP" },
-  { icon: ShoppingCart, label: "نقاط البيع" },
-  { icon: Users,        label: "الموارد البشرية" },
-  { icon: Landmark,     label: "القطاع الحكومي" },
+const INDUSTRY_ICONS = [Store, HeartPulse, Landmark, Building2, Factory, Utensils] as const;
+const PROCESS = [
+  { title: "التحليل", text: "نستمع إلى طريقة العمل ونحدد العملية التي تحتاج إلى تنظيم." },
+  { title: "تحديد النطاق", text: "نربط الاحتياج بالوحدات المناسبة ونوضح نطاق التنفيذ." },
+  { title: "التنفيذ والتكامل", text: "نهيئ النظام ونتحقق من انتقال البيانات والعمل بين الأقسام." },
+  { title: "التدريب والدعم", text: "نجهز فرق العمل للاستخدام ونستمر في متابعة الاحتياج الفني." },
 ] as const;
 
-const WHY_US = [
-  {
-    icon: Globe,
-    title: "عربية أولاً",
-    desc:  "واجهات عربية أصيلة مع دعم كامل لمتطلبات السوق الليبي والمعايير المحلية.",
-    gradient: "from-indigo-500 to-violet-600",
-  },
-  {
-    icon: ShieldCheck,
-    title: "أمان مؤسسي",
-    desc:  "بنية تقنية بمعايير دولية تضمن حماية البيانات وإتاحة النظام على مدار الساعة.",
-    gradient: "from-royal-500 to-indigo-600",
-  },
-  {
-    icon: Headset,
-    title: "دعم لا يتوقف",
-    desc:  "فريق دعم محلي يعرف بيئتك ويستجيب لك بالعربية — 24 ساعة، 7 أيام في الأسبوع.",
-    gradient: "from-violet-600 to-indigo-700",
-  },
+const WHY_POINTS = [
+  "تطوير أنظمة أعمال داخل محفظة AlfaBeta",
+  "واجهات عربية تناسب فرق العمل المحلية",
+  "تخصيص بحسب إجراءات المؤسسة",
+  "تدريب ودعم فني ضمن رحلة التنفيذ",
 ] as const;
 
-/* ── Wave SVG divider (hero → content) ──────────────────────── */
-function WaveDivider({ fill = "bg-background" }: { fill?: string }) {
+function ProductVisual({ product, priority = false }: { product: HomeProduct; priority?: boolean }) {
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const [artworkFailed, setArtworkFailed] = useState(false);
+  const image = product.main_image ?? getAuthenticProductScreenshots(product.slug, product.screenshots)[0] ?? null;
+  const imageSrc = image ? mediaUrl(image.url) : null;
+  const artwork = getSoftwareArtwork(product.slug);
+  if (image && imageSrc && !mediaFailed) {
+    return (
+      <div className="d06-product-visual">
+        <img src={imageSrc} alt={image.alternativeText || `واجهة ${product.name_ar}`}
+          width={image.width} height={image.height} loading={priority ? "eager" : "lazy"}
+          onError={() => setMediaFailed(true)} />
+      </div>
+    );
+  }
+  if (artwork && !artworkFailed) {
+    return (
+      <div className="d06-product-visual is-concept-art">
+        <img src={artwork.src} srcSet={artwork.srcSet} sizes="(min-width: 640px) 24rem, 60vw"
+          alt={artwork.alt} width={artwork.width} height={artwork.height}
+          loading={priority ? "eager" : "lazy"} decoding="async"
+          onError={() => setArtworkFailed(true)} />
+        <span className="d06-product-art-label">تصوّر بصري توضيحي</span>
+      </div>
+    );
+  }
   return (
-    <div className="pointer-events-none absolute bottom-0 inset-x-0 overflow-hidden leading-[0]">
-      <svg
-        viewBox="0 0 1440 56"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="none"
-        className={cx("w-full h-14", fill)}
-        aria-hidden="true"
-      >
-        <path d="M0,28 C240,56 480,0 720,28 C960,56 1200,0 1440,28 L1440,56 L0,56 Z" />
-      </svg>
+    <div className="d06-product-placeholder" role="img" aria-label={`صورة النظام غير متوفرة لـ ${product.name_ar}`}>
+      <Layers3 size={34} aria-hidden="true" />
+      <span>الصورة التوضيحية غير متاحة حالياً</span>
     </div>
   );
 }
 
-/* ── Gradient stat card ──────────────────────────────────────── */
-function GradientStatCard({
-  icon: Icon,
-  value,
-  label,
-  delay = 0,
-}: {
-  icon: React.ElementType;
-  value: React.ReactNode;
-  label: string;
-  delay?: number;
-}) {
+function ProductShowcase({ products }: { products: HomeProduct[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  if (products.length === 0) return null;
+  const visible = products.slice(0, 6);
+  const active = visible[Math.min(activeIndex, visible.length - 1)];
+  const move = (nextIndex: number) => setActiveIndex((nextIndex + visible.length) % visible.length);
   return (
-    <Reveal delay={delay}>
-      <div className="group flex flex-col items-center gap-3 rounded-2xl bg-card p-6 text-center shadow-[0_4px_24px_rgb(99_102_241/0.08)] ring-1 ring-indigo-100/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgb(99_102_241/0.15)]">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl icon-gradient text-white shadow-glow-brand">
-          <Icon size={22} />
+    <section className="d06-section bg-surface" aria-labelledby="software-showcase-title">
+      <Container>
+        <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
+          <div><p className="d06-kicker">محفظة البرمجيات</p><h2 id="software-showcase-title" className="d06-title">اختر العملية التي تريد تنظيمها</h2></div>
+          <p className="d06-lead lg:justify-self-end">يعرض كل نظام مسار عمل مختلفاً. اختر المنتج للاطلاع على تعريفه ثم انتقل إلى صفحته التفصيلية.</p>
         </div>
-        <p className="text-3xl font-extrabold tracking-tight text-slate-800 sm:text-4xl">{value}</p>
-        <p className="text-sm text-slate-500">{label}</p>
-      </div>
-    </Reveal>
+        <div className="mt-10 grid overflow-hidden rounded-[var(--radius-lg)] border border-slate-200 bg-card shadow-[var(--shadow-soft)] lg:grid-cols-[19rem_1fr]">
+          <div role="tablist" aria-label="أنظمة ألفا بيتا" className="border-b border-slate-200 bg-card p-3 lg:border-b-0 lg:border-e"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" || event.key === "ArrowLeft") move(activeIndex + 1);
+              if (event.key === "ArrowUp" || event.key === "ArrowRight") move(activeIndex - 1);
+              if (event.key === "Home") setActiveIndex(0);
+              if (event.key === "End") setActiveIndex(visible.length - 1);
+            }}>
+            {visible.map((product, index) => (
+              <button key={product.id} type="button" role="tab" id={`product-tab-${product.id}`}
+                aria-selected={index === activeIndex} aria-controls="product-showcase-panel"
+                tabIndex={index === activeIndex ? 0 : -1} onClick={() => setActiveIndex(index)}
+                className={cx("d06-product-tab", index === activeIndex && "is-active")}>
+                <span>{String(index + 1).padStart(2, "0")}</span><b>{product.name_ar}</b>
+              </button>
+            ))}
+          </div>
+          <div id="product-showcase-panel" role="tabpanel" aria-labelledby={`product-tab-${active.id}`}
+            className="grid min-w-0 lg:grid-cols-[1fr_1.08fr]">
+            <div className="flex flex-col justify-center p-7 sm:p-10">
+              <p className="d06-kicker">{active.category?.name_ar ?? "نظام برمجي"}</p>
+              <h3 className="mt-3 text-2xl font-bold leading-tight text-slate-900">{active.name_ar}</h3>
+              {active.short_description_ar && <p className="mt-4 leading-8 text-slate-600">{active.short_description_ar}</p>}
+              <Link to="/software/$slug" params={{ slug: active.slug }} className="d06-text-link mt-7">استعرض النظام <ArrowLeft size={17} aria-hidden="true" /></Link>
+            </div>
+            <ProductVisual key={active.id} product={active} />
+          </div>
+        </div>
+      </Container>
+    </section>
   );
 }
 
-/* ── Component ─────────────────────────────────────────────── */
 function HomePage() {
-  const { setting, products, clients, testimonials, partners, services } = Route.useLoaderData();
-
+  const { setting, home, sections } = Route.useLoaderData();
   useSeo({
-    title:       `${setting?.site_name_ar ?? "ألفا بيتا"} | أنظمة برمجية للمؤسسات`,
-    description: setting?.tagline_ar ?? "شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات",
+    title: home?.seo_meta?.meta_title_ar || `${setting?.site_name_ar ?? "ألفا بيتا"} | أنظمة برمجية للمؤسسات`,
+    description: home?.seo_meta?.meta_description_ar || setting?.tagline_ar || "شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات",
   });
-
-  const featured     = products.filter((p) => p.is_featured).slice(0, 3);
-  const heroProducts = (featured.length > 0 ? featured : products).slice(0, 2);
-
   return (
-    <main>
-
-      {/* ══════════════════════════════════════════════════════
-          HERO — Deep space gradient with violet overtones
-      ══════════════════════════════════════════════════════ */}
-      <section className="bg-hero-v2 relative overflow-hidden pb-14 pt-16 text-white sm:pb-20 sm:pt-24 lg:pt-28">
-        <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-60" />
-
-        {/* Animated background orbs */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="orb animate-orb-drift absolute -start-32 top-1/4 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
-          <div className="orb animate-orb-drift absolute -end-32 top-1/3 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl" style={{ animationDelay: "-4s" }} />
-          <div className="orb absolute start-1/2 -top-20 h-72 w-72 -translate-x-1/2 rounded-full bg-royal-600/15 blur-3xl" />
-        </div>
-
-        <BrandWatermark className="-start-16 -bottom-32 h-[24rem] w-[24rem] opacity-[0.04]" />
-
-        <Container className="relative">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-
-            {/* ── Text column ── */}
-            <div className="animate-fade-up">
-              {/* Live badge */}
-              <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm backdrop-blur-sm">
-                <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                </span>
-                <span className="text-white/85">
-                  {setting?.site_name_ar ?? "ألفا بيتا"} — الشريك التقني للمؤسسات الليبية
-                </span>
-              </div>
-
-              {/* H1 with gradient accent */}
-              <h1 className="text-[2.8rem] font-extrabold leading-[1.15] tracking-tight sm:text-[3.75rem] sm:leading-[1.08]">
-                {setting?.tagline_ar ? (
-                  setting.tagline_ar
-                ) : (
-                  <>
-                    نصنع البرمجيات،
-                    <br />
-                    <span className="text-gradient-brand">نبني المستقبل</span>
-                  </>
-                )}
-              </h1>
-
-              {/* Subtitle */}
-              <p className="mt-5 max-w-lg text-[1.05rem] leading-[1.75] text-white/70">
-                أنظمة مؤسسية متكاملة للتأمين والرعاية الصحية وتخطيط موارد المؤسسات —
-                مصممة للسوق الليبي بمعايير عالمية ودعم عربي كامل.
-              </p>
-
-              {/* Sector chips */}
-              <div className="mt-5 flex flex-wrap gap-2">
-                {SECTORS.map(({ icon: Icon, label }) => (
-                  <span
-                    key={label}
-                    className="sector-chip inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-sm"
-                  >
-                    <Icon size={11} className="text-indigo-300" />
-                    {label}
-                  </span>
-                ))}
-              </div>
-
-              {/* CTAs */}
-              <div className="mt-8 flex flex-wrap gap-3">
-                <LinkButton
-                  to="/request-demo"
-                  variant="gradient"
-                  size="lg"
-                  className="rounded-xl px-8 shadow-[0_8px_30px_rgb(99_102_241/0.45)]"
-                >
-                  <Sparkles size={17} />
-                  اطلب عرضاً توضيحياً
-                </LinkButton>
-                <LinkButton to="/software" variant="ghostDark" size="lg" className="rounded-xl border-white/20">
-                  استعرض الأنظمة
-                </LinkButton>
-              </div>
-
-              {/* Mini stats */}
-              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
-                {[
-                  { val: "+10",  lbl: "سنوات خبرة" },
-                  { val: "+50",  lbl: "مؤسسة تثق بنا" },
-                  { val: "24/7", lbl: "دعم فني" },
-                ].map(({ val, lbl }) => (
-                  <div key={lbl}>
-                    <p className="text-gradient-brand text-2xl font-extrabold">{val}</p>
-                    <p className="mt-0.5 text-xs text-white/55">{lbl}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ── Dashboard mockup ── */}
-            <div
-              className="animate-fade-up relative hidden sm:block"
-              style={{ animationDelay: "180ms" }}
-            >
-              <div className="pointer-events-none absolute -inset-8 rounded-[3rem] bg-indigo-600/25 blur-3xl" />
-              <div className="glass-premium relative rounded-3xl p-3 shadow-glow-brand">
-                <DashboardMockup />
-              </div>
-              {heroProducts.map((p, i) => (
-                <Link
-                  key={p.id}
-                  to="/software/$slug"
-                  params={{ slug: p.slug }}
-                  style={{ bottom: `${i * 62 + 20}px` }}
-                  className="glass-premium absolute -start-6 flex items-center gap-3 rounded-xl px-4 py-2.5 transition-all duration-200 hover:bg-white/15"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/15">
-                    {p.logo ? (
-                      <img src={mediaUrl(p.logo.url) ?? ""} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <MonitorCheck size={15} className="text-indigo-300" />
-                    )}
-                  </span>
-                  <span className="text-xs font-semibold text-white">{p.name_ar}</span>
-                  <ArrowLeft size={13} className="text-indigo-300" />
-                </Link>
-              ))}
+    <main id="main-content" tabIndex={-1}>
+      <section className="d06-hero">
+        <div className="d06-hero-grid" aria-hidden="true" />
+        <Container className="d06-home-hero-layout relative grid items-center gap-4 py-6 sm:gap-10 sm:py-12 lg:grid-cols-[1fr_0.78fr] lg:gap-16 lg:py-16">
+          <div className="d06-home-hero-copy">
+            <p className="d06-kicker"><span /> حلول برمجية للمؤسسات الليبية</p>
+            <h1 className="d06-hero-title">{home?.hero?.heading_ar || setting?.tagline_ar || "أنظمة برمجية تنظّم عمل مؤسستك"}</h1>
+            <p className="d06-home-hero-lead">{home?.hero?.subheading_ar || "أنظمة للتجارة والمخازن والمطاعم والتأمين والإدارة الطبية، مع خدمات التطوير والتخصيص والتدريب والدعم الفني."}</p>
+            <div className="d06-home-hero-actions">
+              <LinkButton to="/contact" variant="primary" size="lg" className="d06-primary-action d06-home-contact">تواصل مع فريقنا <ArrowLeft size={17} aria-hidden="true" /></LinkButton>
+              <Link to="/software" className="d06-home-software">استعرض الأنظمة <ArrowLeft size={16} aria-hidden="true" /></Link>
             </div>
           </div>
-        </Container>
-
-        {/* Client logo strip */}
-        {clients.length > 0 && (
-          <div className="mt-10 border-t border-white/8 bg-black/15 py-5">
-            <Container>
-              <p className="mb-3 text-center text-xs text-white/40">
-                مؤسسات رائدة تدير أعمالها بأنظمة ألفا بيتا
-              </p>
-              <Marquee>
-                {clients.map((c) => (
-                  <Link
-                    key={c.id}
-                    to="/clients"
-                    title={c.name_ar}
-                    className="flex shrink-0 items-center gap-2 opacity-50 transition-opacity hover:opacity-80"
-                  >
-                    {c.logo && (
-                      <img src={mediaUrl(c.logo.url) ?? ""} alt={c.name_ar} className="h-7 w-7 rounded-md object-cover" />
-                    )}
-                    <span className="whitespace-nowrap text-sm font-medium text-white/80">{c.name_ar}</span>
-                  </Link>
-                ))}
-              </Marquee>
-            </Container>
-          </div>
-        )}
-
-        {/* Wave divider */}
-        <WaveDivider />
-      </section>
-
-      {/* ══════════════════════════════════════════════════════
-          STATS — Gradient icon cards
-      ══════════════════════════════════════════════════════ */}
-      <section className="bg-indigo-50/40 py-16 sm:py-20">
-        <Container>
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-            <GradientStatCard icon={Clock}        value={<CountUp end={10} prefix="+" />}                    label="سنوات خبرة متراكمة" delay={0}   />
-            <GradientStatCard icon={Building2}    value={<CountUp end={50} prefix="+" />}                    label="مؤسسة تثق بأنظمتنا" delay={70}  />
-            <GradientStatCard icon={MonitorCheck} value={<CountUp end={products.length || 8} suffix="+" />}  label="نظام مؤسسي متكامل"  delay={140} />
-            <GradientStatCard icon={Headset}      value={<>24/7</>}                                          label="دعم فني لا يتوقف"    delay={210} />
+          <div className="d06-home-hero-symbol" aria-hidden="true">
+            <span className="d06-home-hero-ring d06-home-hero-ring-outer" />
+            <span className="d06-home-hero-ring d06-home-hero-ring-inner" />
+            <img
+              src="/brand/alfabeta-symbol-192.webp"
+              srcSet="/brand/alfabeta-symbol-192.webp 192w, /brand/alfabeta-symbol-320.webp 320w, /brand/alfabeta-symbol-600.webp 600w"
+              sizes="(min-width: 640px) 18rem, 5.25rem"
+              alt=""
+              width="600"
+              height="623"
+              fetchPriority="high"
+            />
           </div>
         </Container>
       </section>
 
-      {/* ══════════════════════════════════════════════════════
-          PRODUCTS
-      ══════════════════════════════════════════════════════ */}
-      <Section>
-        <SectionHeading
-          eyebrow="منظومة البرمجيات"
-          title="أنظمة تدير مؤسستك من طرف إلى طرف"
-          description="حلول قابلة للتخصيص تغطي التأمين والرعاية الصحية والمالية والموارد البشرية"
-        />
-        {products.length === 0 ? (
-          <EmptyState message="لا توجد أنظمة منشورة حالياً" />
-        ) : (
-          <Reveal className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {products.slice(0, 6).map((p) => (
-              <Link key={p.id} to="/software/$slug" params={{ slug: p.slug }} className="group">
-                <div className="card-v2 flex h-full flex-col p-6">
-                  <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl icon-gradient-soft">
-                      {p.logo ? (
-                        <img src={mediaUrl(p.logo.url) ?? ""} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <MonitorCheck size={22} className="text-indigo-500" />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-bold text-slate-800">{p.name_ar}</h3>
-                        {p.is_featured && (
-                          <span className="shrink-0 rounded-full bg-gradient-cta px-2.5 py-0.5 text-[0.65rem] font-semibold text-white">
-                            مميز
-                          </span>
-                        )}
-                      </div>
-                      {p.category && (
-                        <p className="mt-0.5 text-xs text-slate-400">{p.category.name_ar}</p>
-                      )}
-                    </div>
-                  </div>
-                  {p.short_description_ar && (
-                    <p className="mt-4 flex-1 line-clamp-3 text-sm leading-relaxed text-slate-500">
-                      {p.short_description_ar}
-                    </p>
-                  )}
-                  <div className="mt-5 border-t border-slate-100 pt-4">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 transition-all duration-150 group-hover:gap-3">
-                      عرض التفاصيل <ArrowLeft size={14} />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </Reveal>
-        )}
-        <div className="mt-10 text-center">
-          <LinkButton to="/software" variant="outline" size="md" className="border-indigo-200 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50">
-            جميع الأنظمة
-          </LinkButton>
-        </div>
-      </Section>
+      <section className="border-y border-slate-200 bg-card py-5">
+        <Container className="flex flex-wrap items-center justify-between gap-4 text-sm text-slate-500">
+          <p className="font-semibold text-slate-800">أنظمة أعمال مترابطة حول احتياج مؤسستك</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2" aria-label="مجالات الحلول"><span>التجارة والمخازن</span><span>المطاعم والمقاهي</span><span>التأمين</span><span>الإدارة الطبية</span></div>
+        </Container>
+      </section>
 
-      {/* ══════════════════════════════════════════════════════
-          WHY ALPHABETA — Dark gradient section (Divi-style)
-      ══════════════════════════════════════════════════════ */}
-      <section className="bg-brand-dark relative overflow-hidden py-20 text-white sm:py-24">
-        <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-50" />
-        <BrandWatermark className="-end-20 -bottom-32 h-96 w-96 opacity-[0.05]" />
-        <Container className="relative">
-          <div className="mb-14 text-center">
-            <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-indigo-300">
-              <span className="inline-block h-px w-8 rounded-full bg-indigo-400" />
-              لماذا ألفا بيتا
-              <span className="inline-block h-px w-8 rounded-full bg-indigo-400" />
-            </p>
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              بنينا ثقتنا{" "}
-              <span className="text-gradient-brand">بالنتائج لا بالوعود</span>
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-base text-white/65">
-              منذ أكثر من عقد، نشارك المؤسسات الليبية في رحلة التحول الرقمي بكل خطوة
-            </p>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-3">
-            {WHY_US.map(({ icon: Icon, title, desc, gradient }, i) => (
-              <Reveal key={title} delay={i * 100}>
-                <div className="card-glass-dark flex flex-col gap-5 p-8">
-                  <div className={cx("flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-white", gradient)}>
-                    <Icon size={22} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-white">{title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/65">{desc}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+      <section className="d06-section" aria-labelledby="company-intro-title">
+        <Container className="grid gap-12 lg:grid-cols-[0.86fr_1.14fr] lg:items-center">
+          <Reveal className="d06-editorial-mark"><span>ALFABETA</span><div className="d06-editorial-lines" aria-hidden="true"><i /><i /><i /><i /></div></Reveal>
+          <div>
+            <p className="d06-kicker">عن ألفا بيتا</p><h2 id="company-intro-title" className="d06-title">برمجيات تبدأ من طريقة عمل المؤسسة</h2>
+            <p className="d06-lead mt-6">تطوّر ألفا بيتا أنظمة للمؤسسات في ليبيا، وتقدم خدمات التطوير والتخصيص والتدريب والدعم الفني. يبدأ الحوار من العملية التي ينفذها فريقك والنتيجة التي يحتاج إليها.</p>
+            <div className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              {WHY_POINTS.map((point, index) => <div key={point} className="d06-feature-line"><span>{String(index + 1).padStart(2, "0")}</span><p>{point}</p></div>)}
+            </div>
+            <Link to="/about" className="d06-text-link mt-8">تعرف على الشركة <ArrowLeft size={17} /></Link>
           </div>
         </Container>
       </section>
 
-      {/* ══════════════════════════════════════════════════════
-          SERVICES (conditional)
-      ══════════════════════════════════════════════════════ */}
-      {services.length > 0 && (
-        <Section>
-          <SectionHeading
-            eyebrow="خدماتنا"
-            title="أكثر من مجرد برمجيات"
-            description="نرافقك من التخطيط حتى التشغيل — تطوير مخصص، تحول رقمي، تدريب، ودعم مستمر"
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((s, i) => (
-              <Reveal key={s.id} delay={i * 60}>
-                <div className="group relative overflow-hidden rounded-2xl border border-indigo-100/60 bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_8px_32px_rgb(99_102_241/0.12)]">
-                  <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-indigo-500 to-violet-600" />
-                  <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 transition-all duration-200 group-hover:icon-gradient group-hover:text-white">
-                    <Zap size={18} />
-                  </span>
-                  <h3 className="font-bold text-slate-800">{s.name_ar}</h3>
-                  {s.description_ar && (
-                    <p className="mt-2 text-sm leading-relaxed text-slate-500">{s.description_ar}</p>
-                  )}
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Section>
-      )}
+      <Suspense fallback={<div className="d06-section-placeholder" aria-hidden="true" />}>
+      <Await promise={sections}>{({ products, services, industries }) => {
+        const featured = products.filter((product) => product.is_featured).slice(0, 3);
+        const featuredProducts = featured.length > 0 ? featured : products.slice(0, 3);
+        return (<>
+      <ProductShowcase products={products} />
 
-      {/* ══════════════════════════════════════════════════════
-          TESTIMONIALS (conditional)
-      ══════════════════════════════════════════════════════ */}
-      {testimonials.length > 0 && (
-        <Section tone="muted">
-          <SectionHeading eyebrow="آراء العملاء" title="ماذا يقول من يعمل بأنظمتنا يومياً؟" />
-          <Reveal className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <Card key={t.id} className="flex flex-col p-6">
-                <Stars rating={t.rating} />
-                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-slate-600">
-                  "{t.text_ar}"
-                </blockquote>
-                <footer className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
-                  {t.image && (
-                    <img src={mediaUrl(t.image.url) ?? ""} alt="" className="h-10 w-10 rounded-full object-cover" />
-                  )}
-                  <div>
-                    <p className="text-sm font-bold text-slate-800">{t.customer_name_ar}</p>
-                    <p className="text-xs text-slate-400">
-                      {[t.position_ar, t.company_ar].filter(Boolean).join(" — ")}
-                    </p>
-                  </div>
-                </footer>
-              </Card>
-            ))}
-          </Reveal>
-          <div className="mt-8 text-center">
-            <Link to="/testimonials" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
-              جميع آراء العملاء ←
-            </Link>
-          </div>
-        </Section>
-      )}
-
-      {/* ══════════════════════════════════════════════════════
-          PARTNERS (conditional)
-      ══════════════════════════════════════════════════════ */}
-      {partners.length > 0 && (
-        <section className="border-y border-indigo-100/50 bg-card py-12">
+      {featuredProducts.length > 0 && (
+        <section className="d06-section" aria-labelledby="featured-products-title">
           <Container>
-            <p className="mb-6 text-center text-sm font-medium text-slate-400">شركاؤنا في النجاح</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
-              {partners.map((p) => (
-                <Link
-                  key={p.id}
-                  to="/partners"
-                  className="flex items-center gap-2.5 opacity-55 grayscale transition-all hover:opacity-100 hover:grayscale-0"
-                >
-                  {p.logo && (
-                    <img src={mediaUrl(p.logo.url) ?? ""} alt={p.name_ar} className="h-8 w-8 rounded-md object-cover" />
-                  )}
-                  <span className="text-sm font-semibold text-slate-600" dir="ltr">
-                    {p.name_en ?? p.name_ar}
-                  </span>
-                </Link>
+            <p className="d06-kicker">أنظمة مختارة</p><h2 id="featured-products-title" className="d06-title">كل منتج له مسار عمله وصفحته المستقلة</h2>
+            <div className="mt-12 space-y-8">
+              {featuredProducts.map((product, index) => (
+                <Reveal key={product.id} className={cx("d06-featured-product", index % 2 === 1 && "is-reversed")}>
+                  <div className="p-7 sm:p-10">
+                    <span className="d06-index">{String(index + 1).padStart(2, "0")}</span>
+                    <p className="mt-8 text-sm font-semibold text-primary-600">{product.category?.name_ar ?? "منظومة أعمال"}</p>
+                    <h3 className="mt-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{product.name_ar}</h3>
+                    {product.short_description_ar && <p className="mt-5 max-w-xl leading-8 text-slate-600">{product.short_description_ar}</p>}
+                    <Link to="/software/$slug" params={{ slug: product.slug }} className="d06-text-link mt-7">صفحة المنتج <ArrowLeft size={17} /></Link>
+                  </div>
+                  <ProductVisual product={product} />
+                </Reveal>
               ))}
             </div>
           </Container>
         </section>
       )}
 
-      {/* ══════════════════════════════════════════════════════
-          FINAL CTA
-      ══════════════════════════════════════════════════════ */}
-      <section className="bg-hero-v2 relative overflow-hidden py-20 text-white sm:py-24">
-        <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-50" />
-        <div className="pointer-events-none absolute inset-0">
-          <div className="orb absolute start-1/4 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-indigo-600/20 blur-3xl" />
-          <div className="orb absolute end-1/4 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-violet-600/20 blur-3xl" />
-        </div>
-        <BrandWatermark className="-end-16 -bottom-24 h-80 w-80 opacity-[0.05]" />
-        <Container className="relative text-center">
-          <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-indigo-300">
-            <span className="inline-block h-px w-8 rounded-full bg-indigo-400" />
-            ابدأ رحلتك الرقمية اليوم
-            <span className="inline-block h-px w-8 rounded-full bg-indigo-400" />
-          </p>
-          <h2 className="mx-auto mt-2 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-[2.75rem]">
-            جاهز لتحويل مؤسستك{" "}
-            <span className="text-gradient-brand">رقمياً؟</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-[1.05rem] leading-relaxed text-white/65">
-            تحدث مع فريقنا واحصل على عرض توضيحي مباشر لأي نظام، أو عرض سعر مخصص لاحتياجك.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <LinkButton
-              to="/request-demo"
-              variant="gradient"
-              size="lg"
-              className="rounded-xl px-10 shadow-[0_8px_30px_rgb(99_102_241/0.50)]"
-            >
-              <Sparkles size={17} />
-              اطلب عرضاً توضيحياً
-            </LinkButton>
-            <LinkButton to="/contact" variant="white" size="lg" className="rounded-xl">
-              تواصل مع المبيعات
-            </LinkButton>
-          </div>
-          <p className="mt-5 text-sm text-white/40">
-            يرد عليك فريقنا خلال 24 ساعة · بدون أي التزام مسبق
-          </p>
-        </Container>
-      </section>
+      {services.length > 0 && (
+        <section className="d06-section border-y border-slate-200 bg-card" aria-labelledby="services-title">
+          <Container><div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
+            <div><p className="d06-kicker">الخدمات التقنية</p><h2 id="services-title" className="d06-title">من تحديد الاحتياج إلى التشغيل</h2><Link to="/services" className="d06-text-link mt-7">جميع الخدمات <ArrowLeft size={17} /></Link></div>
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              {services.slice(0, 6).map((service, index) => <div key={service.id} className="d06-service-row"><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{service.name_ar}</h3>{service.description_ar && <p>{service.description_ar}</p>}</div><ArrowLeft size={18} aria-hidden="true" /></div>)}
+            </div>
+          </div></Container>
+        </section>
+      )}
 
+      {industries.length > 0 && (
+        <section className="d06-section" aria-labelledby="industries-title"><Container>
+          <div className="flex flex-wrap items-end justify-between gap-6"><div><p className="d06-kicker">القطاعات والأنشطة</p><h2 id="industries-title" className="d06-title">ابدأ من طبيعة عملك</h2></div><Link to="/industries" className="d06-text-link">استعرض القطاعات <ArrowLeft size={17} /></Link></div>
+          <div className="d06-industry-grid mt-10">
+            {industries.slice(0, 8).map((industry, index) => { const Icon = INDUSTRY_ICONS[index % INDUSTRY_ICONS.length]; return <Link key={industry.id} to="/industries" className="d06-industry-item"><span><Icon size={22} aria-hidden="true" /></span><div><h3>{industry.name_ar}</h3>{industry.description_ar && <p>{industry.description_ar}</p>}</div><ArrowLeft size={17} aria-hidden="true" /></Link>; })}
+          </div>
+        </Container></section>
+      )}
+      </>);
+      }}</Await></Suspense>
+
+      <section className="d06-dark" aria-labelledby="why-title"><Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
+        <div><p className="d06-kicker-light">لماذا ألفا بيتا</p><h2 id="why-title" className="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl">تقنية تفهم ما يحدث داخل المؤسسة</h2><p className="mt-6 max-w-xl leading-8 text-slate-300">نربط بين النظام وطريقة استخدامه داخل الأقسام، من تحليل الاحتياج إلى تدريب الفريق ومتابعة التشغيل.</p></div>
+        <div className="d06-dark-list">
+          {[[Layers3, "محفظة متعددة المنتجات", "أنظمة مستقلة للتجارة والمطاعم والتأمين والإدارة."], [Settings2, "مرونة في التخصيص", "مراجعة الحقول والتقارير ومسار العمل بحسب النظام المستخدم."], [UsersRound, "تدريب فرق العمل", "تركيز التدريب على المهام التي ينفذها الموظفون فعلياً."], [Headphones, "دعم فني مستمر", "متابعة البلاغ بحسب اسم النظام والخطوة التي توقف عندها العمل."]].map(([Icon, title, text]) => { const ItemIcon = Icon as typeof Layers3; return <div key={String(title)}><ItemIcon size={22} /><div><h3>{String(title)}</h3><p>{String(text)}</p></div></div>; })}
+        </div>
+      </Container></section>
+
+      <section className="d06-section" aria-labelledby="process-title"><Container>
+        <p className="d06-kicker">منهجية التنفيذ والدعم</p><h2 id="process-title" className="d06-title">مسار واضح من الفكرة إلى الاستخدام</h2>
+        <ol className="d06-process mt-12">{PROCESS.map((step, index) => <li key={step.title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+      </Container></section>
+
+      <section className="d06-commerce" aria-labelledby="commerce-title"><Container className="grid items-center gap-10 py-14 sm:py-16 lg:grid-cols-[1fr_0.82fr]">
+        <div><p className="d06-kicker-light">ALFABETA COMMERCE</p><h2 id="commerce-title" className="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl">منصة التجارة الإلكترونية ضمن منظومة AlfaBeta</h2><p className="mt-5 max-w-2xl leading-8 text-slate-300">منصة مستقلة تطورها ألفا بيتا لإطلاق المتاجر الإلكترونية وإدارتها على نطاقها الخاص. تعرّف على فكرتها ومسار إطلاق المتجر ومراحل تطويرها.</p>
+          <Link to="/commerce" className="d06-commerce-link mt-7">تعرّف على منصة AlfaBeta Commerce <ArrowLeft size={17} aria-hidden="true" /></Link>
+        </div>
+        <div className="d06-commerce-art"><img src="/design-assets/glass-technology/products/alfabeta-commerce.webp" alt="" width="529" height="635" loading="lazy" decoding="async" /><span className="d06-product-art-label">تصوّر بصري توضيحي</span></div>
+      </Container></section>
+
+      <section className="d06-section" aria-labelledby="faq-title"><Container className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr]">
+        <div><p className="d06-kicker">الأسئلة الشائعة</p><h2 id="faq-title" className="d06-title">قبل اختيار النظام</h2><p className="d06-lead mt-5">ابدأ بالسؤال عن العملية التي تريد متابعتها، ثم شاهدها في عرض يناسب نشاط مؤسستك.</p><Link to="/faq" className="d06-text-link mt-7">كل الأسئلة <ArrowLeft size={17} /></Link></div>
+        <div className="divide-y divide-slate-200 border-y border-slate-200">
+          <Suspense fallback={null}><Await promise={sections}>{({ faqs }) => (<>
+          {(faqs.length > 0 ? faqs.slice(0, 5) : [
+            { id: -1, question_ar: "كيف أختار النظام المناسب؟", answer_ar: "صف لفريق ألفا بيتا عملية واحدة من عملك، وحدد الموظفين المشاركين والنتيجة التي تحتاج إلى متابعتها." },
+            { id: -2, question_ar: "هل يمكن تخصيص النظام؟", answer_ar: "يمكن مناقشة الحقول والتقارير والتعديلات المطلوبة، وتُحدد إمكانية التنفيذ بحسب النظام ونطاق العمل." },
+            { id: -3, question_ar: "كيف أطلب عرضاً توضيحياً؟", answer_ar: "اختر النظام وحدد العملية التي تريد مشاهدتها، وسيُبنى العرض حول نشاط مؤسستك." },
+          ]).map((faq) => <details key={faq.id} className="d06-faq"><summary>{faq.question_ar}<span aria-hidden="true">+</span></summary>{faq.answer_ar && <p>{faq.answer_ar}</p>}</details>)}
+          </>)}</Await></Suspense>
+        </div>
+      </Container></section>
+
+      <section className="d06-final-cta"><Container className="relative py-16 text-center sm:py-20">
+        <ClipboardCheck className="mx-auto text-cyan-300" size={34} aria-hidden="true" /><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-bold leading-tight text-white sm:text-4xl">شاهد كيف يعمل النظام في سيناريو من مؤسستك</h2><p className="mx-auto mt-5 max-w-2xl leading-8 text-slate-300">اختر البرنامج، واذكر العملية التي تريد متابعتها، وسيتواصل معك فريق ألفا بيتا لترتيب العرض.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3"><LinkButton to="/request-demo" variant="white" size="lg">اطلب عرضاً توضيحياً</LinkButton><LinkButton to="/contact" variant="ghostDark" size="lg">تواصل معنا</LinkButton></div>
+      </Container></section>
     </main>
   );
 }

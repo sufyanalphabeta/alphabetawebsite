@@ -52,7 +52,7 @@ function DownloadsPage() {
                 key={cat.id}
                 to="/downloads/category/$slug"
                 params={{ slug: cat.slug }}
-                className="rounded-full border border-white/25 px-4 py-1.5 text-sm text-white transition-colors hover:bg-white/10"
+                className="rounded-full border border-primary-200 bg-card px-4 py-1.5 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50"
               >
                 {cat.name_ar}
               </Link>

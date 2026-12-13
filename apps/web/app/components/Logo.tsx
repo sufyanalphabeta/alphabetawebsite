@@ -53,7 +53,7 @@ export function LogoWordmark({ dark = false, className }: { dark?: boolean; clas
         >
           ALPHA&nbsp;BETA
         </span>
-        <span className={cx("mt-1 text-[0.68rem] font-semibold tracking-wide", dark ? "text-heroink-200/70" : "text-slate-400")}>
+        <span className={cx("mt-1 text-[0.68rem] font-semibold tracking-wide", dark ? "text-heroink-200/70" : "text-slate-500")}>
           ألفا بيتا للبرمجيات
         </span>
       </span>

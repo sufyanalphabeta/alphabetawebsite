@@ -1,0 +1,188 @@
+# دليل إصدار AlfaBeta إلى الإنتاج
+
+ينفّذ المالك هذه الخطوات يدويًا بعد صدور قبول محلي وموافقته على SHA محدد في فرع `main`. المستودع الرسمي هو `https://github.com/sufyanalphabeta/alphabetawebsite.git`. التحقق المحلي استند إلى `docker-compose.prod.yml`. اكتشف إعدادات الخادم الفعلية قبل التنفيذ، واستعمل الأمر نفسه الذي يدير المشروع القائم بما فيه ملفات overrides وترتيبها.
+
+## 1. اكتشاف بيئة الإنتاج والتحقق قبل النشر
+
+على الخادم، اكتشف أسماء مشاريع Compose والحاويات وملفات إعدادها، ثم حدّد مجلد Git وملف البيئة المعتمدين من إعداد الخدمة أو سجل النشر. احفظ النتائج في سجل خاص.
+
+```bash
+set -Eeuo pipefail
+docker compose ls
+docker ps --format '{{.Names}} {{.Image}} {{.Label "com.docker.compose.project"}} {{.Label "com.docker.compose.service"}}'
+docker version
+docker compose version
+node --version
+command -v bash flock curl sha256sum
+```
+
+بعد تحديد القيم، اضبط المتغيرات التالية في جلسة Bash خاصة. تأكد من توافر مساحة النسخ والصور ومن صلاحية اتصال CMS من شبكة البناء. يحتاج مسار التوليد إلى منتج برمجيات منشور واحد على الأقل حسب إعداد هذا الفرع.
+
+```bash
+cd "$DEPLOY_CHECKOUT"
+test -f "$PROD_ENV"
+DC=(docker compose -p "$COMPOSE_PROJECT" -f docker-compose.prod.yml --env-file "$PROD_ENV")
+"${DC[@]}" config --quiet
+"${DC[@]}" config --services
+"${DC[@]}" ps
+git status --short --branch
+git rev-parse HEAD
+git remote get-url origin
+WEB_CID=$("${DC[@]}" ps -q web)
+CMS_CID=$("${DC[@]}" ps -q cms)
+DB_CID=$("${DC[@]}" ps -q db)
+NGINX_CID=$("${DC[@]}" ps -q nginx)
+for cid in "$WEB_CID" "$CMS_CID" "$DB_CID" "$NGINX_CID"; do
+  test -n "$cid" || { printf '%s\n' 'خدمة متوقعة غائبة' >&2; exit 1; }
+  docker inspect --format '{{.Name}} {{.Image}} {{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}' "$cid"
+done
+df -h "$DEPLOY_CHECKOUT"
+```
+
+يتوقع المستودع الخدمات `db` و`cms` و`web` و`nginx`، ومجلد رفع Strapi داخل الحاوية `/app/apps/cms/public/uploads`. تحقق من أن أسماء وأحجام البيانات تطابق البيئة القائمة. SHA مجلد Git يحدد الشيفرة الموجودة على القرص. لإثبات SHA المنشور فعليًا، طابقه مع سجل آخر نشر أو بيانات صورة موجودة، وسجّل معرّف صورة الحاوية حتى عند غياب الربط بينه وبين SHA المصدر. احتفظ باسم مشروع Compose نفسه عند كل عملية.
+
+## 2. النسخ الاحتياطي قبل جلب الإصدار
+
+عيّن `BACKUP_DIR` إلى مجلد خاص جديد خارج checkout وعلى قرص مناسب. أوقف تحرير محتوى Strapi خلال نافذة النسخ إذا أردت مجموعة متطابقة من سجلات PostgreSQL والملفات المرفوعة. النسخ التالية تحتاج إذن قراءة إعداد البيئة والمجلدات المحمية. شغّلها بجلسة تتوقف عند فشل أي أمر.
+
+```bash
+set -Eeuo pipefail
+umask 077
+mkdir -m 700 -- "$BACKUP_DIR"
+git rev-parse HEAD > "$BACKUP_DIR/source-before.txt"
+docker inspect --format '{{.Image}}' "$WEB_CID" > "$BACKUP_DIR/web-before.txt"
+docker inspect --format '{{.Image}}' "$CMS_CID" > "$BACKUP_DIR/cms-before.txt"
+cp -p -- "$PROD_ENV" "$BACKUP_DIR/environment"
+cp -p -- docker-compose.prod.yml nginx/nginx.conf "$BACKUP_DIR/"
+"${DC[@]}" exec -T db sh -ec 'exec pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$BACKUP_DIR/postgres.dump"
+"${DC[@]}" exec -T db pg_restore -l < "$BACKUP_DIR/postgres.dump" > "$BACKUP_DIR/postgres.contents"
+"${DC[@]}" exec -T cms tar -C /app/apps/cms/public/uploads -czf - . > "$BACKUP_DIR/strapi-uploads.tar.gz"
+tar -tzf "$BACKUP_DIR/strapi-uploads.tar.gz" > "$BACKUP_DIR/uploads.contents"
+"${DC[@]}" exec -T nginx tar -C /etc/letsencrypt -czf - . > "$BACKUP_DIR/letsencrypt.tar.gz"
+tar -tzf "$BACKUP_DIR/letsencrypt.tar.gz" > "$BACKUP_DIR/letsencrypt.contents"
+WEB_BEFORE=$(cat "$BACKUP_DIR/web-before.txt")
+BACKUP_WEB_TAG="${COMPOSE_PROJECT}-web:before-$(date -u +%Y%m%dT%H%M%S)"
+docker tag "$WEB_BEFORE" "$BACKUP_WEB_TAG"
+printf '%s\n' "$BACKUP_WEB_TAG" > "$BACKUP_DIR/web-backup-tag.txt"
+docker image save "$BACKUP_WEB_TAG" > "$BACKUP_DIR/web-image.tar"
+test -s "$BACKUP_DIR/postgres.dump"
+test -s "$BACKUP_DIR/web-image.tar"
+```
+
+انسخ أيضًا ملفات overrides الفعلية وإعداد Webhook وملفات الخدمة وsudo والسر الموجود إذا كانت مثبتة. تعامل مع مجلد النسخ كمواد سرية. فحص فهرس `pg_restore` خطوة أولية. اختبر الاستعادة في PostgreSQL معزول قبل أي ترقية لـ CMS قد تغيّر بنية البيانات. [توثيق pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html)
+
+للتحقق من قابلية الاستعادة، عيّن `RESTORE_TEST_CID` بعد التحقق من أنها حاوية PostgreSQL اختبارية معزولة بقاعدة فارغة وبأدوار وصلاحيات اختبارية. نفّذ هذه الخطوة على بيئة الاستعادة المعزولة، وراجع الجداول وعيّنة من السجلات فيها قبل اعتماد النسخة.
+
+```bash
+docker exec -i "$RESTORE_TEST_CID" sh -ec 'exec pg_restore --exit-on-error --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$BACKUP_DIR/postgres.dump"
+```
+
+## 3. جلب الإصدار وتحديث الويب
+
+أوقف خدمة إعادة البناء مؤقتًا إذا كانت مثبتة، وانتظر انتهاء أي عملية قائمة. إذا وجد سجل تعافٍ سابق، احسمه بإجراء التعافي قبل جلب الشيفرة. عيّن `APPROVED_SHA` إلى SHA وافق عليه المالك، وراجع أي تعديلات محلية وكل mount أو override قد يتأثر بتحديث checkout. نفّذ أوامر Git التالية فقط إذا كان الخادم يستعمل checkout نظيفًا على `main` ويطابق المشروع المكتشف.
+
+```bash
+test "$(git remote get-url origin)" = https://github.com/sufyanalphabeta/alphabetawebsite.git
+test "$(git branch --show-current)" = main
+test -z "$(git status --porcelain)"
+git fetch origin main
+test "$(git rev-parse origin/main)" = "$APPROVED_SHA"
+git merge --ff-only "$APPROVED_SHA"
+test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
+"${DC[@]}" config --quiet
+"${DC[@]}" ps
+```
+
+ضع في ملف إعداد السكربت المعتمد `REBUILD_WORKDIR` و`COMPOSE_FILE` و`ENV_FILE` و`PUBLIC_CHECK_URL` و`STATE_DIR` الصحيحة. يجب أن يحل Compose داخل السكربت إلى اسم المشروع نفسه. إذا كان الاسم على الخادم يتحدد بخيار `-p`، فثبّته كذلك في ملف البيئة باستخدام `COMPOSE_PROJECT_NAME` أو في إعداد Compose المعتمد. تحقّق من ذلك بعد استعمال `sudo` أيضًا. يقبل السكربت ملف Compose واحدًا. إذا كان الخادم يعتمد عدة ملفات، يلزم اعتماد مدخل مكافئ يحافظ على المجموعة الفعلية قبل تفعيل السكربت.
+
+```bash
+# نفّذه بهوية مستخدم النشر المعتمدة ومن checkout المعتمد.
+REBUILD_CONFIG="$SERVER_REBUILD_CONFIG" bash deployment/rebuild/rebuild-web.sh
+"${DC[@]}" ps web nginx
+```
+
+يبني السكربت `web` ويعيد إنشاء خدمة `web` وحدها عبر `up -d --no-deps --no-build --force-recreate web` بعد الفحوص. يحافظ على volumes الخاصة بـ PostgreSQL وStrapi والشهادات. قيمة الخروج 30 تعني أن التراجع نجح. القيمة 31 تعني أن سجل التعافي ما زال قائمًا ويحتاج فحصًا. [خيارات Docker Compose up](https://docs.docker.com/reference/cli/docker/compose/up/)
+
+## 4. تحديث CMS عند الحاجة
+
+تحديث محتوى Strapi يتم في لوحة الإدارة. تحديث تطبيق CMS نفسه يتطلب وجود تغيير معتمد في `apps/cms` أو اعتماداته أو إعداداته. راجع التوافق مع صورة CMS القديمة وقاعدة البيانات واختبر استعادة النسخ أولًا. بعد اعتماد ذلك، احتفظ بصورة CMS القديمة ثم نفّذ من checkout المعتمد:
+
+```bash
+docker tag "$(cat "$BACKUP_DIR/cms-before.txt")" "${COMPOSE_PROJECT}-cms:before-release"
+"${DC[@]}" build cms
+"${DC[@]}" up -d --no-deps --no-build cms
+"${DC[@]}" exec -T cms wget -q --spider http://127.0.0.1:1337/_health
+"${DC[@]}" exec -T nginx nginx -t
+"${DC[@]}" exec -T nginx nginx -s reload
+```
+
+أثبت بعد إعادة التحميل وصول CMS من النطاق العام. إذا أضاف تحديث CMS ترحيل بيانات، فالتراجع عن الصورة يتطلب تحققًا من توافق البنية. تُستعاد قاعدة البيانات والملفات في بيئة استعادة أولًا مع تقييم أي بيانات جديدة، وبقرار منفصل عن تراجع الويب.
+
+## 5. خدمة Webhook والأذونات وجدار الحماية
+
+اتبع القوالب الموجودة تحت `deployment/rebuild/`. حدّد مسار checkout الفعلي في وحدة systemd وملف الأمر وsudoers. اجعل المستمع مستخدمًا بلا وصول إلى Docker. أعط مستخدم النشر صلاحية الأداة فقط عبر قاعدة sudo ذات المسار المطلق ووسيط فارغ `""`، وتحقق منها باستخدام `visudo -c`. امنع مستخدم المستمع من كتابة السكربت وCompose ومجلد الحالة وإعدادات الخدمة. السر ملف مملوك لـ root بصلاحية 600 يسلّم عبر `LoadCredential`. استخدم سجلًا خاصًا ومجلد حالة 750 على نظام ملفات Linux محلي، ومملوكًا لمستخدم النشر.
+
+تحقق من شبكة CMS وعنوان بوابة المضيف المتاح له. ضع `host.docker.internal:host-gateway` ضمن `extra_hosts` لخدمة `cms` في override معتمد إذا احتاجته الشبكة الفعلية. اضبط عنوان الاستماع الخاص ومصدر Strapi المحدد من هذه الشبكة. اقصر منفذ 9010 على المسار المعتمد من CMS وفق نظام الجدار الناري الموجود، وتحقق من الرفض من خارج المصدر. لا توجد قاعدة ثابتة قبل معرفة الشبكة والجدار الناري.
+
+بعد تثبيت الوحدة والملفات الفعلية واختبار الأذونات، عيّن `SYSTEMD_UNIT_FILE` إلى المسار المطلق للوحدة المثبّتة. أعد تحميل وحدات systemd وفعّل الخدمة، ثم راقب الحالة.
+
+```bash
+sudo visudo -c
+sudo systemd-analyze verify "$SYSTEMD_UNIT_FILE"
+sudo systemctl daemon-reload
+sudo systemctl enable --now alphabeta-web-rebuild.service
+sudo systemctl status alphabeta-web-rebuild.service
+sudo journalctl -u alphabeta-web-rebuild.service -n 30 --no-pager
+```
+
+قبل إضافة Webhook في Strapi، تحقق أن الوحدة الفعلية تستخدم `LoadCredential` وأن مسار ملف السر المعتمد مملوك لـ root بصلاحية 600. استخدم `systemctl show -p LoadCredential -p User -p MainPID alphabeta-web-rebuild.service` للتحقق من الحقول من دون طباعة محتوى السر. تطابق حالة الخدمة النشطة وسجل بدء المستمع مع اختبار طلب مصادق من شبكة CMS يثبتان قبول إعداد التفعيل. نفّذ فحصًا سلبيًا للاتصال بالمنفذ 9010 من خارج المصدر المسموح، واحتفظ بنتائج الفحص. هذه بوابات إنتاج تُنفّذ بعد الموافقة.
+
+في Strapi، أضف Webhook إلى `http://host.docker.internal:9010/hooks/strapi` عند اعتماد هذا العنوان، وأضف `X-Rebuild-Token` من القناة السرية. فعّل أحداث المحتوى التي يحتاجها البناء. تحقق من التجميع ومن ظهور إصدار جديد باستخدام محتوى اختباري معتمد. يساعد نطاق الاستماع الخاص وقائمة المصادر على حصر أثر استخدام ترويسة صالحة مجددًا. تأكد من عدم نشر المنفذ عبر Nginx أو فتحه للإنترنت.
+
+## 6. التحقق بعد النشر
+
+```bash
+"${DC[@]}" ps
+WEB_AFTER=$("${DC[@]}" ps -q web)
+EXPECTED_WEB_ID=$(docker inspect --format '{{.Image}}' "$WEB_AFTER")
+test "$(curl -fsS "$SITE_ORIGIN/alphabeta-release.txt")" = "$EXPECTED_WEB_ID"
+curl -fsS "$SITE_ORIGIN/" > "$BACKUP_DIR/home-after.html"
+curl -fsS "$SITE_ORIGIN/software" > "$BACKUP_DIR/software-after.html"
+curl -fsS "$SITE_ORIGIN/sitemap.xml" > "$BACKUP_DIR/sitemap-after.xml"
+grep -q data-prerendered "$BACKUP_DIR/software-after.html"
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$SITE_ORIGIN/design-lab")" = 404
+```
+
+تحقق من صفحة منتج منشور من دون JavaScript، وملفات JS وCSS والصور، والهواتف وRTL، وصفحات الأجهزة والخدمات، وروابط canonical وrobots والخريطة. تحقق من مسار عرض نموذج التواصل وعرض السعر دون إرسال استفسار عميل حقيقي. احفظ SHA ومعرّف الصورة ونتائج الفحص مع سجل النشر.
+
+## 7. التعافي والتراجع
+
+بعد نتيجة 31 أو انقطاع التنفيذ، اترك حاوية الحجز واتصالاتها والسجل كما هي. تحقق من حالة Docker وNginx والصور، وأصلح المانع الموثّق. ثم شغّل التعافي وحده بهوية النشر نفسها.
+
+```bash
+REBUILD_CONFIG="$SERVER_REBUILD_CONFIG" REBUILD_RECOVER_ONLY=1 bash deployment/rebuild/rebuild-web.sh
+"${DC[@]}" ps web nginx
+curl -fsS "$SITE_ORIGIN/alphabeta-release.txt"
+```
+
+إذا كان الإصدار قد اكتمل واكتُشف عيب لاحقًا، استعمل الصورة المحفوظة في نافذة تراجع يدوية بعد التأكد من غياب سجل معلق وتوقف Webhook. قد يقع انقطاع قصير في هذا التراجع اليدوي. اضبط `COMPOSE_WEB_IMAGE` إلى الاسم الذي يظهر لخدمة `web` من إعداد Compose المحلول، وراجع الاسم قبل إعادة الوسم.
+
+```bash
+"${DC[@]}" config --images web
+WEB_BEFORE=$(cat "$BACKUP_DIR/web-before.txt")
+docker image inspect "$WEB_BEFORE" >/dev/null
+docker tag "$WEB_BEFORE" "$COMPOSE_WEB_IMAGE"
+"${DC[@]}" up -d --no-deps --no-build --force-recreate web
+RESTORED=$("${DC[@]}" ps -q web)
+test "$(docker inspect --format '{{.Image}}' "$RESTORED")" = "$WEB_BEFORE"
+"${DC[@]}" exec -T web wget -q --spider http://127.0.0.1:3000/
+"${DC[@]}" exec -T nginx nginx -t
+"${DC[@]}" exec -T nginx nginx -s reload
+curl -fsS "$SITE_ORIGIN/software"
+```
+
+إذا كانت الصورة غائبة، أعد تحميل `web-image.tar` باستخدام `docker image load -i "$BACKUP_DIR/web-image.tar"` ثم طابق معرّفها. يكمل التراجع التحقق من HTML والأصول وsitemap عبر الوكيل. اربط آخر شيفرة معتمدة بسجل التشغيل قبل إعادة تمكين Webhook. تراجع الويب يقتصر على خدمة `web`، وتبقى volumes وحسابات الإدارة والاستفسارات والشهادات في مكانها.
+
+## 8. إدارة المحتوى بعد الإطلاق
+
+يدير المالك سجلات البرامج والأجهزة والخدمات والوسائط من Strapi، ويعاين البيانات الأساسية وslug وعناوين SEO والصور قبل النشر. تحقق من أحداث البناء للنماذج المولّدة، ومن ظهور التغيير في الصفحة وخريطة الموقع بعد اكتمال البناء. يستعمل تطوير التصميم والشيفرة مسار GitHub و`main` وعملية النشر المعتمدة. وثّق قرار أي استبعاد من sitemap واعتمده قبل ضبط `SITEMAP_EXCLUDE_SLUGS`.

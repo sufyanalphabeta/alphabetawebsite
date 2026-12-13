@@ -1,5 +1,7 @@
 # ALPHABETA Corporate Portal
 
+See the [release acceptance and GitHub checklist](docs/redesign/prerender-integration-ar.md#13-قبول-p3-وتحضير-github) and the [production deployment runbook](docs/deployment/PRODUCTION-RELEASE-AR.md).
+
 ## Windows Quick Start
 
 ### 1. Start PostgreSQL

@@ -10,3 +10,7 @@ node_modules
 .gitignore
 *.log
 **/dist-ssr
+**/.env
+**/.env.*
+**/.strapi-updater.json
+screenshots

@@ -40,6 +40,7 @@ if (mode === "static") {
   //   { "unpublish": ["slug"] }                         product hidden as if unpublished
   //   { "editName": { "slug": "new name" } }            product name_ar changed
   //   { "add": { "slug": "new-slug", "name": "…", "from": "existing-slug" } }  new product (clone)
+//   { "noIndex": ["slug"] }                           product SEO no_index = true
   const port = Number(a); const target = new URL(b ?? "http://127.0.0.1:1337");
   const readOverlay = () => { try { return process.env.CMS_OVERLAY ? JSON.parse(readFileSync(process.env.CMS_OVERLAY, "utf8")) : {}; } catch { return {}; } };
   const cors = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-cache" };
@@ -72,6 +73,7 @@ if (mode === "static") {
             }
             json.data = json.data.filter((p) => !(ov.unpublish ?? []).includes(p.slug));
             json.data = json.data.map((p) => (ov.editName?.[p.slug] ? { ...p, name_ar: ov.editName[p.slug] } : p));
+            json.data = json.data.map((p) => ((ov.noIndex ?? []).includes(p.slug) ? { ...p, seo: { ...(p.seo ?? {}), no_index: true } } : p));
             if (json.meta?.pagination) json.meta.pagination.total = json.data.length;
           }
           const body = JSON.stringify(json);

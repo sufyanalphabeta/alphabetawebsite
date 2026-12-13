@@ -1,167 +1,335 @@
 #!/usr/bin/env bash
-# Rebuild the web image with fresh pre-rendered pages, verify it, switch to it,
-# and roll back if the switched site fails its checks.
-#
-# Called by deployment/rebuild/webhook-listener.mjs (or by hand on the server).
-# Exit codes (read by the listener):
-#   0   new version live
-#   10  build failed (e.g. CMS unreachable, pre-render error) — site untouched
-#   20  candidate image failed verification            — site untouched
-#   30  switched, then failed checks → previous version restored
-#   31  rollback failed too                             — needs a person
-#   40  another rebuild is running (lock held)
-#
-# Settings (environment):
-#   COMPOSE_FILE      default docker-compose.prod.yml
-#   ENV_FILE          default .env.production (skipped when missing)
-#   WEB_SERVICE       default web
-#   PROXY_SERVICE     default nginx  (reloaded after a switch so it resolves
-#                     the new web container; empty = skip)
-#   VERIFY_PORT       default 39080  (candidate bound to 127.0.0.1 only)
-#   PUBLIC_CHECK_URL  optional, e.g. https://alphabeta.com.ly/software — must
-#                     return a pre-rendered page through the public proxy
-#   ROLLBACK_IMAGE    default alphabeta-web-rollback:latest
-#   LOCK_DIR          default ${TMPDIR:-/tmp}/alphabeta-web-rebuild.lock
+# Rebuild an existing Compose web service. The journal survives the process.
+# 10 build, 20 preparation, 30 rolled back, 31 recovery needed, 40 locked.
 set -Eeuo pipefail
+umask 027
+if [ "$#" -ne 0 ]; then echo "rebuild-web.sh takes no arguments" >&2; exit 2; fi
 
+REBUILD_CONFIG=${REBUILD_CONFIG:-/etc/alphabeta/rebuild-web.conf}
+if [ -f "$REBUILD_CONFIG" ]; then
+  while IFS='=' read -r key value; do
+    case "$key" in
+      COMPOSE_FILE|ENV_FILE|WEB_SERVICE|PROXY_SERVICE|PUBLIC_CHECK_URL|ROLLBACK_IMAGE|STATE_DIR|DRAIN_SECONDS|REBUILD_WORKDIR)
+        printf -v "$key" '%s' "${value%$'\r'}" ;;
+    esac
+  done < "$REBUILD_CONFIG"
+fi
 cd "${REBUILD_WORKDIR:-$(dirname "$0")/../..}"
 COMPOSE_FILE=${COMPOSE_FILE:-docker-compose.prod.yml}
 ENV_FILE=${ENV_FILE:-.env.production}
 SERVICE=${WEB_SERVICE:-web}
 PROXY_SERVICE=${PROXY_SERVICE-nginx}
-VERIFY_PORT=${VERIFY_PORT:-39080}
 PUBLIC_CHECK_URL=${PUBLIC_CHECK_URL:-}
-ROLLBACK_IMAGE=${ROLLBACK_IMAGE:-alphabeta-web-rollback:latest}
-LOCK_DIR=${LOCK_DIR:-${TMPDIR:-/tmp}/alphabeta-web-rebuild.lock}
-CANDIDATE="${SERVICE}-candidate-$$"
+STATE_DIR=${STATE_DIR:-/var/lib/alphabeta-rebuild}
+DRAIN_SECONDS=${DRAIN_SECONDS:-5}
+MARKER=/alphabeta-release.txt
+WEB_ROOT=/usr/share/nginx/html
+[[ "$DRAIN_SECONDS" =~ ^[0-9]+$ ]] || exit 2
 
-say() { printf '[%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+say() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*"; }
 dc() {
-  if [ -f "$ENV_FILE" ]; then docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"
-  else docker compose -f "$COMPOSE_FILE" "$@"; fi
+  local args=(-f "$COMPOSE_FILE")
+  if [ -f "$ENV_FILE" ]; then args+=(--env-file "$ENV_FILE"); fi
+  docker compose "${args[@]}" "$@"
 }
 
-# ── Lock: one rebuild at a time ──────────────────────────────────────────────
-if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-  holder=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
-  if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then
-    say "removing stale lock of dead process $holder"
-    rm -rf "$LOCK_DIR"; mkdir "$LOCK_DIR"
-  else
-    say "another rebuild is running (pid ${holder:-?}); exiting"; exit 40
+# Read the resolved project and service image together. Compose configuration
+# may contain credentials: only these two fields are emitted by the parser.
+identity=$(dc config --format json | node -e '
+  const c = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+  const service = process.argv[1];
+  if (!c.services[service]?.build) process.exit(1);
+  console.log(c.name, c.services[service].image || c.name + "-" + service);
+' "$SERVICE") || exit 10
+read -r PROJECT IMAGE <<< "$identity"
+[[ "$PROJECT" =~ ^[a-z0-9][a-z0-9_-]*$ && "$SERVICE" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ && -n "$IMAGE" ]] || exit 2
+ROLLBACK_IMAGE=${ROLLBACK_IMAGE:-"${PROJECT}-${SERVICE}-rollback:latest"}
+if [ -n "$PROXY_SERVICE" ]; then
+  if [[ ! "$PUBLIC_CHECK_URL" =~ ^(https?://[^/]+)(/.*)?$ ]]; then
+    say "PUBLIC_CHECK_URL must point to the web site through its proxy"; exit 2
   fi
+  PUBLIC_ORIGIN=${BASH_REMATCH[1]}
 fi
-echo $$ > "$LOCK_DIR/pid"
-cleanup() { docker rm -f "$CANDIDATE" >/dev/null 2>&1 || true; rm -rf "$LOCK_DIR"; }
-trap cleanup EXIT
+key=$(printf '%s\n%s\n' "$PROJECT" "$SERVICE" | sha256sum)
+key=${key%% *}
+mkdir -p "$STATE_DIR"
+exec 9>"$STATE_DIR/$key.lock"
+if ! flock -n -E 40 9; then say "rebuild lock unavailable for $PROJECT/$SERVICE"; exit 40; fi
+JOURNAL="$STATE_DIR/$key.state"
+scratch=$(mktemp -d)
+trap 'rm -f -- "$scratch/body" "$scratch/headers"; rmdir -- "$scratch"' EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 
+save() {
+  PHASE=$1
+  local tmp
+  tmp=$(mktemp "$STATE_DIR/$key.XXXXXX") || return 1
+  printf '%s\n' "$PROJECT" "$SERVICE" "$IMAGE" "$PHASE" "$TX" "$GOOD" "$NEXT" "$NETWORK" "$HOLD_IP" "$FINAL" > "$tmp" &&
+    mv -f -- "$tmp" "$JOURNAL"
+}
+
+is_image() { [[ "$1" =~ ^sha256:[a-f0-9]{64}$ ]]; }
+load() {
+  local fields
+  mapfile -t fields < "$JOURNAL" || return 1
+  [ "${#fields[@]}" -eq 10 ] || return 1
+  [ "${fields[0]}" = "$PROJECT" ] && [ "${fields[1]}" = "$SERVICE" ] && [ "${fields[2]}" = "$IMAGE" ] || return 1
+  PHASE=${fields[3]} TX=${fields[4]} GOOD=${fields[5]} NEXT=${fields[6]}
+  NETWORK=${fields[7]} HOLD_IP=${fields[8]} FINAL=${fields[9]}
+  [[ "$TX" =~ ^[a-f0-9-]{36}$ && "$NETWORK" =~ ^([a-f0-9]{64})?$ && "$HOLD_IP" =~ ^([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)?$ ]] || return 1
+  is_image "$GOOD" && { [ -z "$NEXT" ] || is_image "$NEXT"; } || return 1
+  case "$PHASE" in
+    building) [ -z "$FINAL" ] ;;
+    preparing|switching) is_image "$NEXT" && [ -z "$FINAL" ] ;;
+    committed) is_image "$NEXT" && { [ "$FINAL" = "$GOOD" ] || [ "$FINAL" = "$NEXT" ]; } ;;
+    *) return 1 ;;
+  esac
+}
+
+primary() {
+  local id
+  id=$(dc ps -a -q "$SERVICE") || return 1
+  [[ "$id" =~ ^[a-f0-9]+$ ]] || return 1
+  printf '%s\n' "$id"
+}
+image_of() { docker inspect -f '{{.Image}}' "$1"; }
+owned() {
+  local ids
+  ids=$(docker ps -a -q --no-trunc --filter "label=ly.alphabeta.rebuild.project=$PROJECT" \
+    --filter "label=ly.alphabeta.rebuild.service=$SERVICE" --filter "label=ly.alphabeta.rebuild.transaction=$TX" \
+    --filter "label=ly.alphabeta.rebuild.role=$1") || return 1
+  [[ "$ids" =~ ^([a-f0-9]{64})?$ ]] || return 1
+  printf '%s' "$ids"
+}
+create_temporary() {
+  local role=$1
+  shift
+  docker create --label "ly.alphabeta.rebuild.project=$PROJECT" --label "ly.alphabeta.rebuild.service=$SERVICE" \
+    --label "ly.alphabeta.rebuild.transaction=$TX" --label "ly.alphabeta.rebuild.role=$role" \
+    --security-opt no-new-privileges "$@"
+}
+remove_owned() {
+  local id
+  id=$(owned "$1") || return 1
+  [ -z "$id" ] || docker rm -f "$id" >/dev/null
+}
+
+inside() { docker exec "$1" wget -q -T 4 -O - "http://127.0.0.1:3000$2"; }
+wait_ready() {
+  local status
+  for _ in $(seq 1 20); do
+    status=$(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$1") || return 1
+    case "$status" in
+      exited*|dead*) return 1 ;;
+      'running '| 'running healthy') inside "$1" / >/dev/null 2>&1 && return 0 ;;
+    esac
+    sleep 1
+  done
+  return 1
+}
+mark() {
+  docker exec "$1" sh -c 'printf "%s\n" "$1" > "$2.tmp" && mv "$2.tmp" "$2"' sh "$2" "$WEB_ROOT$MARKER"
+}
+check_assets() {
+  local html assets asset
+  html=$(inside "$1" /) || return 1
+  assets=$(printf '%s' "$html" | grep -oE '/assets/[A-Za-z0-9_.-]+\.(js|css)' | sort -u) || return 1
+  printf '%s\n' "$assets" | grep -q '\.js$' || return 1
+  printf '%s\n' "$assets" | grep -q '\.css$' || return 1
+  for asset in $assets; do inside "$1" "$asset" >/dev/null || return 1; done
+}
+check_candidate() {
+  local slug pages body status
+  check_assets "$1" || return 1
+  body=$(inside "$1" /software) || return 1
+  [[ "$body" == *data-prerendered* && "$body" == *'<h1'* ]] || return 1
+  pages=$(docker exec "$1" ls "$WEB_ROOT/software" | sed -n 's/\.html$//p') || return 1
+  [ -n "$pages" ] || return 1
+  for slug in $pages; do
+    body=$(inside "$1" "/software/$slug") || return 1
+    [[ "$body" == *data-prerendered* && "$body" == *'<h1'* ]] || return 1
+  done
+  body=$(inside "$1" /sitemap.xml) || return 1
+  [[ "$body" == *'<urlset'* ]] || return 1
+  docker exec "$1" wget -S -T 4 -O /dev/null http://127.0.0.1:3000/design-lab > "$scratch/headers" 2>&1 || true
+  status=$(awk '/HTTP\// {print $2; exit}' "$scratch/headers")
+  [ "$status" = 404 ]
+}
+verify_primary() {
+  local cid=$1 expected=$2
+  [ "$(image_of "$cid")" = "$expected" ] && wait_ready "$cid" &&
+    mark "$cid" "$expected" && [ "$(inside "$cid" "$MARKER")" = "$expected" ] && check_assets "$cid"
+}
+
+workers() {
+  dc exec -T "$PROXY_SERVICE" ps -o pid,args | awk '$NF == "process" && $(NF-1) == "worker" && $(NF-2) == "nginx:" {print $1}'
+}
 reload_proxy() {
   [ -n "$PROXY_SERVICE" ] || return 0
-  if [ -n "$(dc ps -q "$PROXY_SERVICE" 2>/dev/null)" ]; then
-    dc exec -T "$PROXY_SERVICE" nginx -s reload && say "reloaded $PROXY_SERVICE"
-  fi
-}
-
-# fetch <url> <outfile> → prints HTTP status
-fetch() { curl -s -o "$2" -w '%{http_code}' --max-time 10 "$1" || echo 000; }
-
-# check_site <base-url> <label>: the checks a new version must pass
-check_site() {
-  local base=$1 label=$2 tmp; tmp=$(mktemp)
-  local fails=0 code
-  code=$(fetch "$base/" "$tmp");           [ "$code" = 200 ] || { say "$label: / → $code"; fails=$((fails+1)); }
-  local asset; asset=$(grep -o '/assets/index-[A-Za-z0-9_-]*\.js' "$tmp" | head -1 || true)
-  if [ -n "$asset" ]; then code=$(fetch "$base$asset" /dev/null); [ "$code" = 200 ] || { say "$label: $asset → $code"; fails=$((fails+1)); }
-  else say "$label: no entry script in /"; fails=$((fails+1)); fi
-  code=$(fetch "$base/software" "$tmp")
-  if [ "$code" != 200 ] || ! grep -q 'data-prerendered' "$tmp" || ! grep -q '<h1' "$tmp"; then say "$label: /software → $code, not a pre-rendered page"; fails=$((fails+1)); fi
-  for slug in $PAGES; do
-    code=$(fetch "$base/software/$slug" "$tmp")
-    if [ "$code" != 200 ] || ! grep -q 'data-prerendered' "$tmp" || ! grep -q '<h1' "$tmp"; then say "$label: /software/$slug → $code, not a pre-rendered page"; fails=$((fails+1)); fi
+  local before after pid
+  before=$(workers) && [ -n "$before" ] || return 1
+  dc exec -T "$PROXY_SERVICE" nginx -s reload || return 1
+  for _ in $(seq 1 15); do
+    after=$(workers) || return 1
+    if [ -n "$after" ]; then
+      for pid in $before; do
+        if grep -Fxq "$pid" <<< "$after"; then continue 2; fi
+      done
+      return 0
+    fi
+    sleep 1
   done
-  code=$(fetch "$base/design-lab" /dev/null); [ "$code" = 404 ] || { say "$label: /design-lab → $code (must be 404)"; fails=$((fails+1)); }
-  rm -f "$tmp"
-  return "$fails"
+  return 1
 }
+proxy_sees() {
+  [ -n "$PROXY_SERVICE" ] || return 0
+  local probe
+  for probe in $(seq 1 12); do
+    if [ "$(curl -fsS --max-time 5 -H 'Cache-Control: no-cache' \
+        "$PUBLIC_ORIGIN$MARKER?check=${TX:-initial}-$probe-$(date +%s%N)" 2>/dev/null)" = "$1" ]; then return 0; fi
+    sleep 0.25
+  done
+  return 1
+}
+network_ip() {
+  docker inspect -f '{{range .NetworkSettings.Networks}}{{.NetworkID}} {{.IPAddress}}{{println}}{{end}}' "$1" |
+    awk -v network="$NETWORK" '$1 == network {print $2}'
+}
+select_network() {
+  [ -n "$PROXY_SERVICE" ] || return 0
+  local proxy web_nets proxy_nets
+  proxy=$(dc ps -q "$PROXY_SERVICE") && [ -n "$proxy" ] || return 1
+  web_nets=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.NetworkID}}{{println}}{{end}}' "$1") || return 1
+  proxy_nets=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.NetworkID}}{{println}}{{end}}' "$proxy") || return 1
+  NETWORK=$(comm -12 <(sort <<< "$web_nets") <(sort <<< "$proxy_nets") | sed '/^$/d')
+  [[ "$NETWORK" =~ ^[a-f0-9]{64}$ ]]
+}
+copy_assets() {
+  local source
+  source=$(owned assets) || return 1
+  if [ -z "$source" ]; then source=$(create_temporary assets --network none "$NEXT") || return 1; fi
+  [ "$(image_of "$source")" = "$NEXT" ] || return 1
+  docker cp "$source:$WEB_ROOT/assets" - | docker cp - "$1:$WEB_ROOT/"
+}
+attach_hold() {
+  local ip aliases
+  ip=$(network_ip "$1") || return 1
+  if [ -n "$ip" ]; then
+    aliases=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.NetworkID}} {{join .Aliases " "}}{{println}}{{end}}' "$1" |
+      awk -v network="$NETWORK" -v alias="$SERVICE" '$1 == network {for (i = 2; i <= NF; i++) if ($i == alias) print $i}') || return 1
+    if [ "$aliases" = "$SERVICE" ]; then return 0; fi
+    docker network disconnect "$NETWORK" "$1" || return 1
+  fi
+  if [ -n "$HOLD_IP" ] && docker network connect --alias "$SERVICE" --ip "$HOLD_IP" "$NETWORK" "$1"; then
+    return 0
+  fi
+  docker network connect --alias "$SERVICE" "$NETWORK" "$1"
+}
+prepare_hold() {
+  [ -n "$PROXY_SERVICE" ] || return 0
+  HOLD=$(owned hold) || return 1
+  if [ -z "$HOLD" ]; then
+    # Prepare without an upstream alias. Only add the alias after assets and
+    # the hold-specific identity are ready.
+    HOLD=$(create_temporary hold --network "$NETWORK" --restart unless-stopped "$GOOD") || return 1
+  fi
+  [ "$(image_of "$HOLD")" = "$GOOD" ] || return 1
+  if [ "$(docker inspect -f '{{.State.Running}}' "$HOLD")" != true ]; then docker start "$HOLD" >/dev/null || return 1; fi
+  wait_ready "$HOLD" && mark "$HOLD" "hold-$TX" && copy_assets "$HOLD" && check_assets "$HOLD" || return 1
+  attach_hold "$HOLD" || return 1
+  HOLD_IP=$(network_ip "$HOLD") && [ -n "$HOLD_IP" ] || return 1
+  save "$PHASE" && reload_proxy && proxy_sees "hold-$TX"
+}
+activate() {
+  local current
+  current=$(primary) || current=
+  docker tag "$1" "$IMAGE" || return 1
+  if [ -z "$current" ] || [ "$(image_of "$current")" != "$1" ] || ! wait_ready "$current"; then
+    dc up -d --no-deps --no-build --force-recreate "$SERVICE" || return 1
+  fi
+  current=$(primary) || return 1
+  # Once a candidate has been exposed, the incumbent also needs its chunks.
+  if [ "$1" = "$GOOD" ] && [ -n "$NEXT" ]; then copy_assets "$current" || return 1; fi
+  verify_primary "$current" "$1"
+}
+finalize() {
+  local target=$1 hold
+  hold=$(owned hold) || return 1
+  reload_proxy && proxy_sees "$target" || return 1
+  if [ -n "$hold" ] && [ -n "$(network_ip "$hold")" ]; then
+    # Detach only after the primary was observed through the proxy. Leave the
+    # hold running so it can regain its original address if reload is rejected.
+    sleep "$DRAIN_SECONDS"
+    docker network disconnect "$NETWORK" "$hold" || return 1
+    if ! reload_proxy || ! proxy_sees "$target"; then
+      attach_hold "$hold" && reload_proxy || true
+      return 1
+    fi
+  fi
+  FINAL=$target
+  save committed && remove_owned hold && remove_owned candidate && remove_owned assets && rm -- "$JOURNAL"
+}
+recover() {
+  local current
+  say "recovering $PROJECT/$SERVICE from $PHASE"
+  docker image inspect "$GOOD" >/dev/null || return 1
+  current=$(primary) || current=
+  case "$PHASE" in
+    committed)
+      [ -n "$current" ] && verify_primary "$current" "$FINAL" && finalize "$FINAL" ;;
+    building)
+      [ -n "$current" ] && verify_primary "$current" "$GOOD" && proxy_sees "$GOOD" &&
+        docker tag "$GOOD" "$IMAGE" && rm -- "$JOURNAL" ;;
+    preparing)
+      [ -n "$current" ] && verify_primary "$current" "$GOOD" && docker tag "$GOOD" "$IMAGE" && finalize "$GOOD" ;;
+    switching)
+      prepare_hold && activate "$GOOD" && finalize "$GOOD" ;;
+  esac
+}
+degraded() { say "RECOVERY REQUIRED for $PROJECT/$SERVICE. Journal retained at $JOURNAL; serving containers preserved."; exit 31; }
 
-# ── 1. Remember the version that is live now ─────────────────────────────────
-IMAGE=$(dc config --images "$SERVICE" | head -1)
-[ -n "$IMAGE" ] || { say "cannot resolve the image name of service $SERVICE"; exit 10; }
-CURRENT_CONTAINER=$(dc ps -q "$SERVICE" || true)
-CURRENT_IMAGE=""
-if [ -n "$CURRENT_CONTAINER" ]; then
-  CURRENT_IMAGE=$(docker inspect -f '{{.Image}}' "$CURRENT_CONTAINER")
-  docker tag "$CURRENT_IMAGE" "$ROLLBACK_IMAGE"
-  say "live version ${CURRENT_IMAGE:7:12} kept as $ROLLBACK_IMAGE"
-else
-  say "no running $SERVICE container: first deployment, no rollback target"
+if [ -e "$JOURNAL" ]; then
+  load && recover || degraded
+  say "interrupted deployment recovered"
 fi
-
-# ── 2. Build the candidate (fresh pre-render from the CMS) ───────────────────
-export PRERENDER_STAMP; PRERENDER_STAMP=$(date -u +%Y%m%dT%H%M%S)-$$
-say "building $SERVICE (stamp $PRERENDER_STAMP)"
+if [ "${REBUILD_RECOVER_ONLY:-0}" = 1 ]; then exit 0; fi
+CURRENT=$(primary) || { say "no incumbent Compose web container"; exit 20; }
+GOOD=$(image_of "$CURRENT") && is_image "$GOOD" && verify_primary "$CURRENT" "$GOOD" &&
+  proxy_sees "$GOOD" || { say "incumbent release is not verified"; exit 20; }
+NETWORK= HOLD_IP= NEXT= FINAL=
+select_network "$CURRENT" || { say "cannot identify a single shared proxy network"; exit 20; }
+TX=$(cat /proc/sys/kernel/random/uuid)
+save building
+docker tag "$GOOD" "$ROLLBACK_IMAGE"
+export WEB_PREVIOUS_IMAGE="$ROLLBACK_IMAGE" PRERENDER_STAMP="$TX"
 if ! dc build "$SERVICE"; then
-  say "BUILD FAILED — the live site was not touched"
-  [ -n "$CURRENT_IMAGE" ] && docker tag "$CURRENT_IMAGE" "$IMAGE"
+  recover || degraded
   exit 10
 fi
-NEW_IMAGE=$(docker image inspect -f '{{.Id}}' "$IMAGE")
-say "candidate ${NEW_IMAGE:7:12}"
-
-# ── 3. Verify the candidate on a private port ────────────────────────────────
-if ! docker run -d --name "$CANDIDATE" -p "127.0.0.1:$VERIFY_PORT:3000" "$NEW_IMAGE" >/dev/null; then
-  say "CANDIDATE COULD NOT START (port $VERIFY_PORT busy?) — the live site was not touched"
-  [ -n "$CURRENT_IMAGE" ] && docker tag "$CURRENT_IMAGE" "$IMAGE"
+NEXT=$(docker image inspect -f '{{.Id}}' "$IMAGE") && is_image "$NEXT" || degraded
+docker tag "$GOOD" "$IMAGE"
+save preparing
+if ! CANDIDATE=$(create_temporary candidate --network none "$NEXT") ||
+   ! docker start "$CANDIDATE" >/dev/null ||
+   ! wait_ready "$CANDIDATE" || ! check_candidate "$CANDIDATE"; then
+  recover || degraded
   exit 20
 fi
-for _ in $(seq 1 20); do [ "$(fetch "http://127.0.0.1:$VERIFY_PORT/" /dev/null)" = 200 ] && break; sleep 1; done
-PAGES=$(docker exec "$CANDIDATE" sh -c 'ls /usr/share/nginx/html/software 2>/dev/null' | sed -n 's/\.html$//p' | tr '\n' ' ')
-say "candidate pre-rendered products: ${PAGES:-none}"
-if [ -z "$PAGES" ] || ! check_site "http://127.0.0.1:$VERIFY_PORT" candidate; then
-  say "CANDIDATE FAILED VERIFICATION — the live site was not touched"
-  [ -n "$CURRENT_IMAGE" ] && docker tag "$CURRENT_IMAGE" "$IMAGE"
+remove_owned candidate || degraded
+if ! prepare_hold; then
+  # Reload may have been refused. Keep the primary and journal until the
+  # operator fixes the proxy, instead of guessing what the active workers use.
+  recover || degraded
   exit 20
 fi
-docker rm -f "$CANDIDATE" >/dev/null
-say "candidate verified"
-
-# ── 4. Switch, then check the live service ───────────────────────────────────
-# switch_to new|rollback — the previous version may predate pre-rendering, so a
-# rollback only has to serve the site, not pre-rendered pages.
-switch_to() {
-  local mode=$1
-  dc up -d --no-deps --no-build "$SERVICE"
-  reload_proxy
-  local cid; cid=$(dc ps -q "$SERVICE")
-  for _ in $(seq 1 30); do
-    status=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$cid" 2>/dev/null || echo missing)
-    case "$status" in healthy|running) break ;; esac
-    sleep 2
-  done
-  local page; page=$(dc exec -T "$SERVICE" wget -qO- http://127.0.0.1:3000/software 2>/dev/null || true)
-  if [ "$mode" = new ]; then
-    printf '%s' "$page" | grep -q 'data-prerendered' || { say "live /software is not pre-rendered (container $status)"; return 1; }
-  else
-    printf '%s' "$page" | grep -q '<div id="root"' || { say "restored /software does not respond (container $status)"; return 1; }
-  fi
-  if [ -n "$PUBLIC_CHECK_URL" ] && [ "$mode" = new ]; then
-    local tmp; tmp=$(mktemp)
-    code=$(fetch "$PUBLIC_CHECK_URL" "$tmp")
-    grep -q 'data-prerendered' "$tmp" && [ "$code" = 200 ] || { say "public check $PUBLIC_CHECK_URL → $code"; rm -f "$tmp"; return 1; }
-    rm -f "$tmp"
-  fi
-}
-
-say "switching $SERVICE to ${NEW_IMAGE:7:12}"
-if switch_to new; then
-  say "NEW VERSION LIVE (${NEW_IMAGE:7:12}); previous kept as $ROLLBACK_IMAGE"
+save switching
+if activate "$NEXT" && reload_proxy && proxy_sees "$NEXT" &&
+   { [ -z "$PUBLIC_CHECK_URL" ] || curl -fsS --max-time 10 "$PUBLIC_CHECK_URL" > "$scratch/body"; }; then
+  finalize "$NEXT" || degraded
+  say "new version live"
   exit 0
 fi
-
-# ── 5. Roll back ─────────────────────────────────────────────────────────────
-if [ -z "$CURRENT_IMAGE" ]; then say "no previous version to roll back to"; exit 31; fi
-say "ROLLING BACK to ${CURRENT_IMAGE:7:12}"
-docker tag "$CURRENT_IMAGE" "$IMAGE"
-if switch_to rollback; then say "previous version restored"; exit 30; fi
-say "ROLLBACK FAILED — manual action required"
-exit 31
+say "rolling back to the previous release"
+recover || degraded
+exit 30

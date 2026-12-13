@@ -4,6 +4,54 @@
 
 ## 1. اكتشاف بيئة الإنتاج والتحقق قبل النشر
 
+### دفعة الاكتشاف الأولى للقراءة فقط
+
+ينفّذ المالك الكتل التالية بعد الاتصال بالخادم بصلاحية قراءة مناسبة. ترجع أوامر Docker أسماء الحاويات والصور ومواضع الملفات والأحجام فقط. استعمل ملصق `workdir` لتحديد مجلد المشروع الصحيح، ثم انتقل إليه قبل كتلة Git. إذا غاب الملصق أو وجد أكثر من مشروع، أرسل ناتج الكتلة الأولى للمراجعة قبل اختيار المجلد.
+
+```bash
+cat /etc/os-release
+uname -sr
+pwd -P
+df -h
+free -h
+docker version --format 'Client={{.Client.Version}} Server={{.Server.Version}}'
+docker compose version
+docker compose ls
+docker ps --format '{{.Names}} service={{.Label "com.docker.compose.service"}} project={{.Label "com.docker.compose.project"}} image={{.Image}} workdir={{.Label "com.docker.compose.project.working_dir"}} compose={{.Label "com.docker.compose.project.config_files"}}'
+```
+
+```bash
+git rev-parse --show-toplevel
+git rev-parse HEAD
+git branch --show-current
+git status --short --branch --untracked-files=no
+git remote get-url origin | sed -E 's#(https?://)[^/]*@#\1[redacted]@#; s/[?#].*$//'
+df -h .
+```
+
+عيّن `PROJECT` إلى اسم مشروع Compose المؤكد. تُظهر الأوامر الحاويات الجارية ومعرّفات الصور والـ mounts. يعطي SHA مجلد Git الشيفرة على القرص، بينما يحدد معرّف الصورة الإصدار الجاري. اربطهما بسجل النشر أو ملصق مراجعة الصورة إن وُجد.
+
+```bash
+docker ps --filter "label=com.docker.compose.project=$PROJECT" \
+  --format '{{.ID}} {{.Names}} {{.Label "com.docker.compose.service"}} {{.Image}} {{.Status}}'
+for id in $(docker ps -q --filter "label=com.docker.compose.project=$PROJECT"); do
+  docker inspect --format '{{.Name}} image-id={{.Image}} source-revision={{index .Config.Labels "org.opencontainers.image.revision"}}{{range .Mounts}}{{println}}{{.Type}} {{.Source}} -> {{.Destination}} writable={{.RW}}{{end}}' "$id"
+done
+docker volume ls --filter "label=com.docker.compose.project=$PROJECT"
+```
+
+تحقق من أسماء وحدات النشر والنسخ، وملفات cron المطابقة، مع إبقاء محتوياتها على الخادم. استعمل أسماء ومسارات Nginx الظاهرة في mounts أو معلومات الوحدة لتحديد مواضع الإعداد الفعلية. اذكر أي نظام نسخ أو نشر تديره لوحة الاستضافة أو خدمة خارجية، مع اسم المهمة والفرع والجدول وآخر نتيجة معروفة. فحص حساب SSH الواحد قد يعجز عن رؤية crontab لمستخدمي الخدمة والحسابات الأخرى.
+
+```bash
+systemctl list-timers --all --no-pager
+systemctl list-unit-files --type=service --no-pager | grep -Ei 'nginx|alphabeta|deploy|rebuild|backup|snapshot|restic|borg' || true
+systemctl show nginx.service alphabeta-web-rebuild.service -p Id -p LoadState -p FragmentPath -p DropInPaths
+grep -rilE 'alphabeta|docker[[:space:]]+compose|git[[:space:]]+(pull|fetch)|pg_dump|backup|restic|borg' /etc/cron.d /etc/cron.daily /etc/cron.weekly /etc/cron.monthly /etc/crontab 2>/dev/null || true
+crontab -l 2>/dev/null | awk '!/^[[:space:]]*(#|$)/ && /alphabeta|docker|git|pg_dump|backup|restic|borg/ {n++} END {print "Current account matching cron lines:", n+0}'
+```
+
+أرسل أسماء المهام والمسارات ومعرّفات الصور فقط، بعد إخفاء أي بيانات حساسة تظهر عرضًا. لا ترسل محتوى `.env` أو crontab أو إعداد الوكيل. تنتهي دفعة الاكتشاف هنا. بقية الدليل مرجع للتنفيذ بعد مراجعة النتائج والموافقة.
+
 على الخادم، اكتشف أسماء مشاريع Compose والحاويات وملفات إعدادها، ثم حدّد مجلد Git وملف البيئة المعتمدين من إعداد الخدمة أو سجل النشر. احفظ النتائج في سجل خاص.
 
 ```bash

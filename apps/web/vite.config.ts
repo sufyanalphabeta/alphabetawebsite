@@ -71,6 +71,8 @@ export default defineConfig({
     alias: { "~": path.resolve(__dirname, "app") },
   },
   build: {
+    // Keep small font files on the same origin under the production CSP.
+    assetsInlineLimit: (filePath) => /\.woff2?$/i.test(filePath) ? false : undefined,
     rollupOptions: {
       output: {
         // Route code-splitting otherwise emits one tiny chunk per icon, adding a

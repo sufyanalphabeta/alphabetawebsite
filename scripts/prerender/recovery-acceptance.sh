@@ -104,7 +104,7 @@ case "${AB_SCENARIO:-normal}" in
   reload-entry|reload-exit)
     if [[ "$*" == compose*" nginx -s reload" ]]; then
       n=$(count reload)
-      if [[ "$AB_SCENARIO:$n" == reload-entry:1 || "$AB_SCENARIO:$n" == reload-exit:4 ]]; then exit 72; fi
+      if [[ "$AB_SCENARIO:$n" == reload-entry:1 || "$AB_SCENARIO:$n" == reload-exit:3 ]]; then exit 72; fi
     fi ;;
   rollback-failure|before-replace|during-replace|after-replace|during-rollback)
     if [[ "$*" == compose*" up -d --no-deps --no-build --force-recreate web" ]]; then
@@ -161,6 +161,8 @@ GOOD=$(image_id)
 expected_failure=0
 run_case() {
   local name=$1 variant=$2 mode=$3 expected=$4 signal=${5:-KILL} code=0
+  local internal_cms=0
+  [ "$name" != cms-unavailable-internal ] || internal_cms=1
   "$REAL" tag "$ORIGINAL" "$IMAGE"
   dc up -d --no-deps --no-build --force-recreate web > "$TEST/$name-reset.log" 2>&1
   dc exec -T nginx nginx -s reload >> "$TEST/$name-reset.log" 2>&1
@@ -168,7 +170,7 @@ run_case() {
   if [ "$name" = startup-exited ]; then compose_fixture "$variant" no
   else compose_fixture "$variant"; fi
   rm -f -- "$AB_CONTROL/reload" "$AB_CONTROL/replace" "$AB_CONTROL/detach"
-  PUBLIC_CHECK_URL="$BASE/$mode" controller "$name" "$signal" > "$TEST/$name.log" 2>&1 || code=$?
+  BUILD_CMS_FROM_COMPOSE="$internal_cms" PUBLIC_CHECK_URL="$BASE/$mode" controller "$name" "$signal" > "$TEST/$name.log" 2>&1 || code=$?
   if [ "$code" -ne "$expected" ]; then
     printf 'FAIL %s exit=%s expected=%s\n' "$name" "$code" "$expected"
     tail -20 "$TEST/$name.log"
@@ -221,6 +223,7 @@ done 7<<'EOF'
 normal b software 0
 asset-cleanup b software 0
 cms-unavailable unavailable software 10
+cms-unavailable-internal b software 10
 candidate-invalid invalid software 20
 hold-create b software 20
 reload-entry b software 20

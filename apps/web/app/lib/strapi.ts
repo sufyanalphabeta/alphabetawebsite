@@ -14,6 +14,8 @@ const apiBaseUrl = (serverCmsUrl || BASE_URL).replace(/\/$/, "");
 
 // All content is served via Strapi public permissions — no API token needed in the browser.
 // See apps/cms/src/bootstrap/permissions.ts for the full public-read permission list.
+const pendingReads = new Map<string, Promise<unknown>>();
+
 async function fetchStrapi<T>(
   endpoint: string,
   params?: Record<string, string>,
@@ -25,6 +27,21 @@ async function fetchStrapi<T>(
     }
   }
 
+  if (import.meta.env.SSR) return readStrapi<T>(url);
+
+  const key = url.toString();
+  const existing = pendingReads.get(key);
+  if (existing) return existing as Promise<T>;
+  const request = readStrapi<T>(url);
+  pendingReads.set(key, request);
+  try {
+    return await request;
+  } finally {
+    pendingReads.delete(key);
+  }
+}
+
+async function readStrapi<T>(url: URL): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url.toString());

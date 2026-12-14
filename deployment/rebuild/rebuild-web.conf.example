@@ -10,3 +10,5 @@ PUBLIC_CHECK_URL=https://alphabeta.com.ly/software
 # Shared by the service and manual runs. Use a local Linux filesystem.
 STATE_DIR=/var/lib/alphabeta-rebuild
 DRAIN_SECONDS=5
+# Linux production: derive the CMS address from the shared proxy network.
+BUILD_CMS_FROM_COMPOSE=1

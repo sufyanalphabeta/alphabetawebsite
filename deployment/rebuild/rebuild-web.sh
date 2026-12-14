@@ -9,7 +9,7 @@ REBUILD_CONFIG=${REBUILD_CONFIG:-/etc/alphabeta/rebuild-web.conf}
 if [ -f "$REBUILD_CONFIG" ]; then
   while IFS='=' read -r key value; do
     case "$key" in
-      COMPOSE_FILE|ENV_FILE|WEB_SERVICE|PROXY_SERVICE|PUBLIC_CHECK_URL|ROLLBACK_IMAGE|STATE_DIR|DRAIN_SECONDS|REBUILD_WORKDIR)
+      COMPOSE_FILE|ENV_FILE|WEB_SERVICE|PROXY_SERVICE|PUBLIC_CHECK_URL|ROLLBACK_IMAGE|STATE_DIR|DRAIN_SECONDS|REBUILD_WORKDIR|BUILD_CMS_FROM_COMPOSE)
         printf -v "$key" '%s' "${value%$'\r'}" ;;
     esac
   done < "$REBUILD_CONFIG"
@@ -254,9 +254,11 @@ activate() {
   verify_primary "$current" "$1"
 }
 finalize() {
-  local target=$1 hold
+  local target=$1 proxy_verified=${2:-0} hold
   hold=$(owned hold) || return 1
-  reload_proxy && proxy_sees "$target" || return 1
+  if [ "$proxy_verified" != 1 ]; then
+    reload_proxy && proxy_sees "$target" || return 1
+  fi
   if [ -n "$hold" ] && [ -n "$(network_ip "$hold")" ]; then
     # Detach only after the primary was observed through the proxy. Leave the
     # hold running so it can regain its original address if reload is rejected.
@@ -299,6 +301,21 @@ GOOD=$(image_of "$CURRENT") && is_image "$GOOD" && verify_primary "$CURRENT" "$G
   proxy_sees "$GOOD" || { say "incumbent release is not verified"; exit 20; }
 NETWORK= HOLD_IP= NEXT= FINAL=
 select_network "$CURRENT" || { say "cannot identify a single shared proxy network"; exit 20; }
+if [ "${BUILD_CMS_FROM_COMPOSE:-0}" = 1 ]; then
+  CMS=$(dc ps -q cms) || exit 10
+  if [[ ! "$CMS" =~ ^[a-f0-9]+$ ]] ||
+     ! CMS_IP=$(network_ip "$CMS") ||
+     [[ ! "$CMS_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+    say "cannot locate the running CMS on the shared Compose network"
+    exit 10
+  fi
+  export WEB_BUILD_NETWORK=host PRERENDER_CMS_URL="http://$CMS_IP:1337"
+  CMS_STATUS=$(curl -sS --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code}' "$PRERENDER_CMS_URL/_health") || CMS_STATUS=
+  if [ "$CMS_STATUS" != 204 ]; then
+    say "internal CMS health check failed before building"
+    exit 10
+  fi
+fi
 TX=$(cat /proc/sys/kernel/random/uuid)
 save building
 docker tag "$GOOD" "$ROLLBACK_IMAGE"
@@ -326,7 +343,9 @@ fi
 save switching
 if activate "$NEXT" && reload_proxy && proxy_sees "$NEXT" &&
    { [ -z "$PUBLIC_CHECK_URL" ] || curl -fsS --max-time 10 "$PUBLIC_CHECK_URL" > "$scratch/body"; }; then
-  finalize "$NEXT" || degraded
+  # The current workers already served NEXT. Reloading while both aliases
+  # are present can send every identity probe back to the holdover.
+  finalize "$NEXT" 1 || degraded
   say "new version live"
   exit 0
 fi

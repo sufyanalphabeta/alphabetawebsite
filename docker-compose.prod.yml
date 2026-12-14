@@ -98,6 +98,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      network: ${WEB_BUILD_NETWORK:-default}
       args:
         VITE_STRAPI_URL:  https://cms.alphabeta.com.ly
         VITE_CDN_URL:     https://cms.alphabeta.com.ly

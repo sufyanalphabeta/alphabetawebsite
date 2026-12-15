@@ -111,7 +111,7 @@ const childEnv = process.platform === "win32"   // local testing on Windows need
   : Object.fromEntries(Object.entries(env).filter(([k]) => CHILD_ENV_KEYS.test(k)));
 const LOG_DIR = resolve(env.REBUILD_LOG_DIR || join(here, "logs"));
 const MODELS = new Set((env.REBUILD_MODELS
-  || "software-product,product-category,product-feature,product-module,product-faq,success-story,success-metric,client,download-item,download-category,support-article,support-category,seo-default")
+  || "software-product,product-category,product-feature,product-module,product-faq,success-story,success-metric,client,download-item,download-category,support-article,support-category,seo-default,page,site-setting,navigation-header,navigation-footer,company-profile,office,service,industry,partner,partner-type,testimonial,faq-item,faq-category")
   .split(",").map((m) => m.trim()).filter(Boolean));
 const KEEP_RUN_LOGS = 30;
 const MAX_PENDING = 50;

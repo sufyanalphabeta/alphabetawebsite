@@ -15,27 +15,26 @@ export const Route = createFileRoute("/request-demo")({
         "sort[0]": "sort_order:asc",
         "filters[publishedAt][$notNull]": "true",
       });
-      return { products: res.data };
+      return { products: res.data, unavailable: false };
     } catch {
-      return { products: [] };
+      return { products: [], unavailable: true };
     }
   },
   component: RequestDemoPage,
 });
 
 function RequestDemoPage() {
-  const { products } = Route.useLoaderData();
+  const { products, unavailable } = Route.useLoaderData();
   const { product }  = Route.useSearch();
 
   useSeo({
     title:       "اطلب عرضاً توضيحياً | ألفا بيتا",
-    description: "اطلب عرضاً توضيحياً مباشراً لأنظمة ألفا بيتا البرمجية",
   });
 
   return (
     <main className="ab-page">
       <Container className="max-w-3xl py-10 sm:py-14">
-        <RequestForm kind="demo" products={products} preselectedSlug={product} />
+        <RequestForm kind="demo" products={products} productsUnavailable={unavailable} preselectedSlug={product} />
       </Container>
     </main>
   );

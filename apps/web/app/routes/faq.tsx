@@ -8,24 +8,20 @@ import type { FaqCategory, FaqItem } from "~/lib/types";
 
 export const Route = createFileRoute("/faq")({
   loader: async () => {
-    try {
-      const [catsRes, itemsRes] = await Promise.all([
-        getCollection<FaqCategory>("faq-categories", {
-          "sort[0]": "sort_order:asc",
-          "pagination[pageSize]": "100",
-        }),
-        getCollection<FaqItem>("faq-items", {
-          "sort[0]": "sort_order:asc",
-          "populate[category]": "true",
-          "populate[software_product]": "true",
-          "filters[publishedAt][$notNull]": "true",
-          "pagination[pageSize]": "100",
-        }),
-      ]);
-      return { categories: catsRes.data, items: itemsRes.data };
-    } catch {
-      return { categories: [], items: [] };
-    }
+    const [catsRes, itemsRes] = await Promise.all([
+      getCollection<FaqCategory>("faq-categories", {
+        "sort[0]": "sort_order:asc",
+        "pagination[pageSize]": "100",
+      }),
+      getCollection<FaqItem>("faq-items", {
+        "sort[0]": "sort_order:asc",
+        "populate[category]": "true",
+        "populate[software_product]": "true",
+        "filters[publishedAt][$notNull]": "true",
+        "pagination[pageSize]": "100",
+      }),
+    ]);
+    return { categories: catsRes.data, items: itemsRes.data };
   },
   component: FaqPage,
 });
@@ -61,7 +57,6 @@ function FaqPage() {
 
   useSeo({
     title:       "الأسئلة الشائعة | ألفا بيتا",
-    description: "إجابات لأكثر الأسئلة تكراراً حول أنظمة وخدمات ألفا بيتا",
   });
 
   const products = useMemo(
@@ -87,7 +82,7 @@ function FaqPage() {
       <PageHero
         title="الأسئلة الشائعة"
         titleEn="FAQ CENTER"
-        subtitle="إجابات مباشرة لأكثر الأسئلة تكراراً حول أنظمتنا وخدماتنا وطرق الترخيص"
+
       />
 
       <Container className="max-w-4xl py-12">

@@ -1,22 +1,27 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
-import { createEntry, getCollection, getSingle } from "~/lib/strapi";
+import { createEntry, getCollection } from "~/lib/strapi";
+import { editorialHref, useEditorial } from "~/lib/editorial";
 import { useSeo } from "~/lib/seo";
 import { Button, Card, Container, CorporatePageHero, cx } from "~/components/ui";
-import type { Page, SiteSetting } from "~/lib/types";
+interface Office {
+  id: number;
+  name_ar: string;
+  address_ar?: string;
+  city_ar?: string;
+  phone?: string;
+  email?: string;
+  lat?: number;
+  lng?: number;
+}
 
 const FIELD = "ab-field";
 
 export const Route = createFileRoute("/contact")({
   loader: async () => {
-    const [page, setting] = await Promise.all([
-      getCollection<Page>("pages", { "filters[slug][$eq]": "contact", "locale": "ar" })
-        .then((r) => r.data[0] ?? null).catch(() => null),
-      getSingle<SiteSetting>("site-setting", { locale: "ar" })
-        .then((r) => r.data).catch(() => null),
-    ]);
-    return { page, setting };
+    const offices = await getCollection<Office>("offices", { "sort[0]": "order:asc" });
+    return { offices: offices.data };
   },
   validateSearch: (search: Record<string, unknown>): { topic?: ContactTopic } =>
     search.topic === "commerce" ? { topic: "commerce" } : {},
@@ -33,14 +38,17 @@ const TOPICS: Record<ContactTopic, { label: string; subject: string; placeholder
 };
 
 function ContactPage() {
-  const { page, setting } = Route.useLoaderData();
+  const { offices } = Route.useLoaderData();
+  const { setting, page } = useEditorial();
+  const contactBlock = page?.content_zones?.find((block) => block.__component === "sections.contact-form-block");
+  const mapUrl = editorialHref(setting?.google_maps_url ?? undefined);
+  const whatsapp = setting?.whatsapp_number?.replace(/[^0-9]/g, "");
   const { topic } = Route.useSearch();
   const topicInfo = topic ? TOPICS[topic] : undefined;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useSeo({
     title:       "تواصل معنا | ألفا بيتا",
-    description: "تواصل مع فريق ألفا بيتا — مبيعات، دعم فني، وشراكات",
   });
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -66,8 +74,8 @@ function ContactPage() {
     <main className="ab-page">
       <CorporatePageHero
         eyebrow="CONTACT US"
-        title={page?.title ?? "تواصل معنا"}
-        description="فريقنا جاهز للإجابة عن استفساراتك — مبيعات، دعم فني، أو شراكات"
+        title="تواصل معنا"
+
       />
 
       <Container className="ab-contact-layout grid max-w-5xl gap-8 py-10 sm:py-14 lg:grid-cols-5">
@@ -106,10 +114,31 @@ function ContactPage() {
               </div>
             </Card>
           )}
+          {(setting?.phone_secondary || setting?.support_email || whatsapp || (mapUrl && contactBlock?.show_map !== false)) && (
+            <Card className="ab-card space-y-2 p-5">
+              {setting?.phone_secondary && <p dir="ltr">{setting.phone_secondary}</p>}
+              {setting?.support_email && <p dir="ltr">{setting.support_email}</p>}
+              {whatsapp && <a className="d06-text-link" href={`https://wa.me/${whatsapp}`}>واتساب</a>}
+              {mapUrl && contactBlock?.show_map !== false && <a className="d06-text-link" href={mapUrl}>خريطة المقر</a>}
+            </Card>
+          )}
+          {offices.map((office) => (
+            <Card key={office.id} className="ab-card p-5">
+              <h2 className="font-bold">{office.name_ar}</h2>
+              <p>{[office.address_ar, office.city_ar].filter(Boolean).join("، ")}</p>
+              {office.phone && <p dir="ltr">{office.phone}</p>}
+              {office.email && <p dir="ltr">{office.email}</p>}
+              {contactBlock?.show_map !== false && typeof office.lat === "number" && Math.abs(office.lat) <= 90 &&
+                typeof office.lng === "number" && Math.abs(office.lng) <= 180 && (
+                <a className="d06-text-link" href={`https://www.openstreetmap.org/?mlat=${office.lat}&mlon=${office.lng}#map=16/${office.lat}/${office.lng}`}>الموقع على الخريطة</a>
+              )}
+            </Card>
+          ))}
         </div>
 
         {/* Form */}
         <div className="lg:col-span-3">
+          {contactBlock?.heading_ar && <h2 className="mb-4 text-xl font-bold">{contactBlock.heading_ar}</h2>}
           {status === "sent" ? (
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-10 text-center">
               <CheckCircle2 size={40} className="mx-auto text-emerald-600" />

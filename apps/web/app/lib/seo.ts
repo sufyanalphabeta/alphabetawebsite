@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useEditorial } from "./editorial";
+import { mediaUrl } from "./strapi";
 
 export interface SeoOptions {
   title: string;
@@ -10,6 +12,7 @@ export interface SeoOptions {
   canonical?: string | null;
   noIndex?: boolean;
   twitterCard?: "summary" | "summary_large_image";
+  twitterHandle?: string;
   jsonLd?: Record<string, unknown> | null;
 }
 
@@ -66,6 +69,21 @@ let ssrSeo: SeoOptions | null = null;
 export function takeSsrSeo(): SeoOptions | null { const value = ssrSeo; ssrSeo = null; return value; }
 
 export function useSeo(options: SeoOptions) {
+  const { page, seo } = useEditorial();
+  const meta = page?.seo_meta;
+  const pageTitle = page?.title;
+  options = {
+    ...options,
+    title: meta?.meta_title_ar || (pageTitle ? seo?.title_template?.replace(/%s/g, pageTitle) || pageTitle : options.title || seo?.default_title_ar || "ألفا بيتا"),
+    description: meta?.meta_description_ar || options.description || seo?.default_description_ar,
+    ogTitle: meta?.og_title_ar || options.ogTitle,
+    ogDescription: meta?.meta_description_ar || options.ogDescription,
+    ogImage: mediaUrl(meta?.og_image?.url) || options.ogImage || mediaUrl(seo?.og_image?.url),
+    canonical: meta?.canonical_url || options.canonical,
+    noIndex: seo?.robots === "noindex" || (meta?.no_index ?? options.noIndex),
+    twitterCard: meta?.twitter_card ?? options.twitterCard,
+    twitterHandle: seo?.twitter_handle,
+  };
   if (import.meta.env.SSR) ssrSeo = options;
   const serialized = JSON.stringify(options);
   useEffect(() => {
@@ -79,6 +97,7 @@ export function useSeo(options: SeoOptions) {
     setMeta("property", "og:image", opts.ogImage);
     setMeta("property", "og:url", opts.canonical ?? window.location.href);
     setMeta("name", "twitter:card", opts.twitterCard ?? "summary_large_image");
+    setMeta("name", "twitter:site", opts.twitterHandle);
     setMeta("name", "twitter:title", opts.ogTitle ?? opts.title);
     setMeta("name", "twitter:description", opts.ogDescription ?? opts.description);
     setMeta("name", "twitter:image", opts.ogImage);

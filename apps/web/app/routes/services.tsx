@@ -1,143 +1,63 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
-import { getCollection } from "~/lib/strapi";
+import { CheckCircle2 } from "lucide-react";
+import { getCollection, mediaUrl } from "~/lib/strapi";
+import { EditorialText } from "~/components/EditorialContent";
 import { useSeo } from "~/lib/seo";
-import { Badge, Card, Container, CorporatePageHero, EmptyState, LinkButton } from "~/components/ui";
-import type { Service } from "~/lib/types";
+import { Badge, Card, Container, CorporatePageHero, EmptyState } from "~/components/ui";
+import type { Industry, Service, SoftwareProduct } from "~/lib/types";
 
-const SERVICE_NEEDS = [
-  {
-    id: "commerce",
-    label: "المبيعات والمخزون",
-    product: "الركيزة للتجارة والمخازن",
-    summary: "المبيعات والمشتريات والمخزون",
-    slug: "rakiza-erp-system",
-    steps: [
-      { title: "سجّل العمليات", description: "ابدأ بالمبيعات أو المشتريات التي تريد متابعتها." },
-      { title: "راجع المخزون", description: "استعرض احتياج المخزون المرتبط بنشاطك." },
-      { title: "ناقش طريقة البدء", description: "حدد مع الفريق نطاق الإعداد والتدريب." },
-    ],
-  },
-  {
-    id: "restaurant",
-    label: "المطاعم والمقاهي",
-    product: "POSFlow",
-    summary: "إدارة المطاعم والمقاهي",
-    slug: "posflow",
-    steps: [
-      { title: "حدد طبيعة النشاط", description: "اختر احتياج المطعم أو المقهى الذي تريد تنظيمه." },
-      { title: "استعرض POSFlow", description: "راجع وظائف إدارة المطاعم والمقاهي في عرض مخصص." },
-      { title: "ناقش التشغيل", description: "اتفق مع الفريق على طريقة البدء المناسبة لنشاطك." },
-    ],
-  },
-  {
-    id: "insurance",
-    label: "التأمين",
-    product: "إدارة التأمين",
-    summary: "الوثائق والمطالبات",
-    slug: "insurance-management-system",
-    steps: [
-      { title: "ابدأ بالوثائق", description: "حدد إجراءات الوثائق التي تريد تنظيمها." },
-      { title: "راجع المطالبات", description: "استعرض المسار المناسب لمتابعة المطالبات." },
-      { title: "ناقش التطبيق", description: "راجع نطاق الاستخدام والتدريب مع الفريق." },
-    ],
-  },
-  {
-    id: "healthcare",
-    label: "الإدارة الطبية",
-    product: "الإدارة الطبية",
-    summary: "المواعيد والملفات والفوترة",
-    slug: "medical-management-system",
-    steps: [
-      { title: "نظّم المواعيد والملفات", description: "ابدأ بما يحتاج فريقك إلى متابعته." },
-      { title: "راجع الفوترة", description: "استعرض موضعها ضمن سير العمل المقترح." },
-      { title: "خطط لبدء الاستخدام", description: "ناقش الإعداد والتدريب المناسب للمؤسسة." },
-    ],
-  },
-] as const;
+type IndustrySolutions = Industry & { software_products?: SoftwareProduct[] };
 
 export const Route = createFileRoute("/services")({
   loader: async () => {
-    try {
-      const res = await getCollection<Service>("services", {
+    const [services, industries] = await Promise.all([
+      getCollection<Service>("services", {
         "sort[0]": "sort_order:asc",
-        "filters[publishedAt][$notNull]": "true",
-      });
-      return { services: res.data };
-    } catch {
-      return { services: [] };
-    }
+        status: "published",
+        "populate[icon_image]": "true",
+      }),
+      getCollection<IndustrySolutions>("industries", {
+        "sort[0]": "sort_order:asc", status: "published",
+        "populate[software_products][filters][publishedAt][$notNull]": "true",
+        "populate[software_products][fields][0]": "name_ar",
+        "populate[software_products][fields][1]": "slug",
+        "populate[software_products][fields][2]": "short_description_ar",
+      }),
+    ]);
+    return { services: services.data, industries: industries.data.filter((industry) => industry.software_products?.length) };
   },
   component: ServicesPage,
 });
 
-function ServiceNeedsGuide() {
-  const [selected, setSelected] = useState<(typeof SERVICE_NEEDS)[number]>(SERVICE_NEEDS[0]);
+function ServiceNeedsGuide({ industries }: { industries: IndustrySolutions[] }) {
+  const [slug, setSlug] = useState(industries[0]?.slug);
+  const selected = industries.find((industry) => industry.slug === slug) ?? industries[0];
+  if (!selected) return null;
 
-  return (
-    <section className="ab-needs-guide" aria-labelledby="needs-guide-title">
-      <div className="ab-needs-heading">
-        <div>
-          <p className="ab-section-eyebrow">استكشف الحلول</p>
-          <h2 id="needs-guide-title">ما الذي تريد تنظيمه في عملك؟</h2>
-          <p>اختر أقرب احتياج، وشاهد النظام المرتبط به.</p>
-        </div>
-        <span className="ab-preview-label">معاينة تفاعلية</span>
+  return <section className="ab-needs-guide" aria-labelledby="needs-guide-title">
+    <div className="ab-needs-heading"><h2 id="needs-guide-title">البرمجيات حسب القطاع</h2></div>
+    <div className="ab-needs-layout">
+      <div className="ab-need-options" role="group" aria-label="القطاع">
+        {industries.map((industry) => <button key={industry.slug} type="button" className="ab-need-option" aria-pressed={selected.slug === industry.slug} onClick={() => setSlug(industry.slug)}>
+          <b>{industry.name_ar}</b>
+        </button>)}
       </div>
-
-      <div className="ab-needs-layout">
-        <div className="ab-need-options" role="group" aria-label="اختر احتياجك">
-          {SERVICE_NEEDS.map((need, index) => (
-            <button
-              key={need.id}
-              type="button"
-              className="ab-need-option"
-              aria-pressed={selected.id === need.id}
-              onClick={() => setSelected(need)}
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <b>{need.label}</b>
-            </button>
-          ))}
-        </div>
-
-        <div className="ab-suggested-solution" aria-live="polite">
-          <p className="ab-section-eyebrow">الحل المقترح</p>
-          <h3>{selected.product}</h3>
-          <p className="ab-solution-summary">{selected.summary}</p>
-
-          <h4>مثال من ثلاث خطوات على استخدامه</h4>
-          <ol className="ab-guide-steps">
-            {selected.steps.map((step, index) => (
-              <li key={step.title}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <div><b>{step.title}</b><p>{step.description}</p></div>
-              </li>
-            ))}
-          </ol>
-          <p className="ab-guide-note">
-            هذا مثال تصوري لمسار العمل؛ وتُراجع التفاصيل النهائية بحسب النظام ونطاقه.
-          </p>
-          <Link
-            to="/request-demo"
-            search={{ product: selected.slug }}
-            className="ab-button ab-button-primary ab-guide-action"
-          >
-            اطلب عرضًا لهذا الحل <ArrowLeft size={17} aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="ab-suggested-solution" aria-live="polite">
+        {selected.software_products?.map((product) => <article key={product.id}>
+          <h3><Link to="/software/$slug" params={{ slug: product.slug }}>{product.name_ar}</Link></h3>
+          {product.short_description_ar && <p className="ab-solution-summary">{product.short_description_ar}</p>}
+        </article>)}
       </div>
-    </section>
-  );
+    </div>
+  </section>;
 }
 
 function ServicesPage() {
-  const { services } = Route.useLoaderData();
+  const { services, industries } = Route.useLoaderData();
 
   useSeo({
     title:       "خدماتنا | ألفا بيتا",
-    description: "تطوير برمجيات مخصصة، تحول رقمي، دعم فني، وتدريب — خدمات ألفا بيتا",
   });
 
   return (
@@ -145,11 +65,11 @@ function ServicesPage() {
       <CorporatePageHero
         eyebrow="OUR SERVICES"
         title="خدماتنا"
-        description="من التطوير المخصص إلى التدريب والدعم المستمر — نرافقك في كل مرحلة من رحلتك الرقمية"
+
       />
 
       <Container className="space-y-12 py-10 sm:py-14">
-        <ServiceNeedsGuide />
+        {industries.length > 0 && <ServiceNeedsGuide industries={industries} />}
 
         {services.length === 0 ? (
           <EmptyState message="لا توجد خدمات منشورة حالياً" />
@@ -158,7 +78,9 @@ function ServicesPage() {
             {services.map((service) => (
               <Card key={service.id} className="ab-card p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-3">
-                  <CheckCircle2 size={23} className="ab-service-check" />
+                  {service.icon_image?.url
+                    ? <img className="h-8 w-8 object-contain" alt="" src={mediaUrl(service.icon_image.url) ?? undefined} />
+                    : <CheckCircle2 size={23} className="ab-service-check" />}
                   {service.is_featured && <Badge tone="primary" className="ab-service-badge">خدمة رئيسية</Badge>}
                 </div>
                 <h2 className="mt-3 text-xl font-bold">{service.name_ar}</h2>
@@ -168,18 +90,12 @@ function ServicesPage() {
                 {service.description_ar && (
                   <p className="mt-3 leading-loose text-slate-600">{service.description_ar}</p>
                 )}
+                <EditorialText body={service.long_description_ar} />
               </Card>
             ))}
           </div>
         )}
 
-        <div className="ab-service-cta">
-          <h2 className="text-2xl font-bold">عندك مشروع في بالك؟</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm">
-            احكِ لنا عن فكرتك وسنقترح عليك المسار التقني الأنسب وخطة تنفيذ واضحة.
-          </p>
-          <LinkButton to="/contact" variant="white" className="ab-button ab-button-light mt-6">تواصل معنا</LinkButton>
-        </div>
       </Container>
     </main>
   );

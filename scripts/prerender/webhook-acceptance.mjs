@@ -71,6 +71,12 @@ try {
   assert.match(incomplete, /^HTTP\/1\.1 408 /);
   assert.equal((await (await post('{"event":"trigger-test"}')).json()).accepted, false);
   assert.equal((await (await post(event.replace("entry.publish", "entry.unknown"))).json()).accepted, false);
+  for (const model of ["page", "navigation-header", "navigation-footer", "site-setting", "office", "industry"]) {
+    const payload = { event: "entry.update", model, entry: { publishedAt: new Date().toISOString() } };
+    assert.equal((await (await post(JSON.stringify(payload))).json()).accepted, true, model);
+  }
+  const submission = { event: "entry.create", model: "contact-submission", entry: {} };
+  assert.equal((await (await post(JSON.stringify(submission))).json()).accepted, false);
   for (const action of ["create", "update", "publish", "unpublish", "delete"]) {
     const payload = { event: `entry.${action}`, model: "software-product", entry: { publishedAt: new Date().toISOString() } };
     if (action === "create" || action === "update") {

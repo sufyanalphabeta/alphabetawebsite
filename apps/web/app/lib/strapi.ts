@@ -15,9 +15,11 @@ const apiBaseUrl = (serverCmsUrl || BASE_URL).replace(/\/$/, "");
 // All content is served via Strapi public permissions — no API token needed in the browser.
 // See apps/cms/src/bootstrap/permissions.ts for the full public-read permission list.
 const pendingReads = new Map<string, Promise<unknown>>();
+const lastGood = new Map<string, { value: unknown; storedAt: number }>();
 
 async function fetchStrapi<T>(
   endpoint: string,
+  collection: boolean,
   params?: Record<string, string>,
 ): Promise<T> {
   const url = new URL(`${apiBaseUrl}/api/${endpoint}`);
@@ -27,50 +29,83 @@ async function fetchStrapi<T>(
     }
   }
 
-  if (import.meta.env.SSR) return readStrapi<T>(url);
+  if (import.meta.env.SSR) return readStrapi<T>(url, collection);
 
   const key = url.toString();
   const existing = pendingReads.get(key);
   if (existing) return existing as Promise<T>;
-  const request = readStrapi<T>(url);
-  pendingReads.set(key, request);
-  try {
-    return await request;
-  } finally {
+  const request = readStrapi<T>(url, collection).then((value) => {
+    lastGood.delete(key);
+    lastGood.set(key, { value, storedAt: Date.now() });
+    if (lastGood.size > 128) {
+      const oldest = lastGood.keys().next().value;
+      if (oldest) lastGood.delete(oldest);
+    }
+    return value;
+  }).catch((error: unknown) => {
+    const previous = lastGood.get(key);
+    if (previous && Date.now() - previous.storedAt < 300_000 &&
+      (!(error instanceof CmsStatusError) || error.status === 429 || error.status >= 500)) {
+      return previous.value as T;
+    }
+    throw error;
+  }).finally(() => {
     pendingReads.delete(key);
+  });
+  pendingReads.set(key, request);
+  return request;
+}
+
+class CmsStatusError extends Error {
+  constructor(readonly status: number, path: string) {
+    super(`Strapi ${status}: ${path}`);
   }
 }
 
-async function readStrapi<T>(url: URL): Promise<T> {
+async function readStrapi<T>(url: URL, collection: boolean): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url.toString());
+    res = await fetch(url.toString(), { signal: AbortSignal.timeout(8_000) });
   } catch (error) {
     if (import.meta.env.SSR) recordPrerenderFetch(url.pathname, `network: ${(error as Error).message}`);
     throw error;
   }
 
+  const body = await res.json().catch(() => null);
+  if (!collection && res.status === 404 && body?.data === null &&
+    body.error?.name === "NotFoundError" && body.error?.status === 404) {
+    if (import.meta.env.SSR) recordPrerenderFetch(url.pathname, null);
+    return { data: null, meta: {} } as T;
+  }
   if (!res.ok) {
     if (import.meta.env.SSR) recordPrerenderFetch(url.pathname, `HTTP ${res.status}`);
-    throw new Error(`Strapi ${res.status}: ${url.pathname}`);
+    throw new CmsStatusError(res.status, url.pathname);
   }
 
+  const isRecord = (value: unknown) => value !== null && typeof value === "object" &&
+    !Array.isArray(value) && typeof (value as { id?: unknown }).id === "number";
+  const valid = collection ? Array.isArray(body?.data) && body.data.every(isRecord)
+    : body?.data === null || isRecord(body?.data);
+  if (!valid) {
+    if (import.meta.env.SSR) recordPrerenderFetch(url.pathname, "invalid CMS response");
+    throw new Error(`Invalid Strapi response: ${url.pathname}`);
+  }
   if (import.meta.env.SSR) recordPrerenderFetch(url.pathname, null);
-  return res.json() as Promise<T>;
+  return body as T;
 }
 
 export function getCollection<T>(
   endpoint: string,
   params?: Record<string, string>,
 ): Promise<StrapiListResponse<T>> {
-  return fetchStrapi<StrapiListResponse<T>>(endpoint, params);
+  return fetchStrapi<StrapiListResponse<T>>(endpoint, true, params);
 }
 
 export function getSingle<T>(
   endpoint: string,
   params?: Record<string, string>,
 ): Promise<StrapiSingleResponse<T>> {
-  return fetchStrapi<StrapiSingleResponse<T>>(endpoint, params);
+  return fetchStrapi<StrapiSingleResponse<T>>(endpoint, false, params);
 }
 
 export async function createEntry<T>(

@@ -37,6 +37,9 @@ export interface SiteSetting {
   support_email?: string | null;
   logo?: StrapiImage | null;
   logo_light?: StrapiImage | null;
+  favicon?: StrapiImage | null;
+  google_maps_url?: string | null;
+  social_links?: { id: number; label?: string; platform: string; url: string }[];
   default_locale: "ar" | "en";
 }
 
@@ -74,6 +77,8 @@ export interface Service {
   description_ar: string | null;
   description_en: string | null;
   icon_name: string | null;
+  icon_image?: StrapiImage | null;
+  long_description_ar?: unknown;
   sort_order: number;
   is_featured: boolean;
   publishedAt: string | null;
@@ -86,6 +91,7 @@ export interface Industry {
   slug: string;
   description_ar: string | null;
   description_en: string | null;
+  icon_image?: StrapiImage | null;
   sort_order: number;
   publishedAt: string | null;
 }
@@ -108,6 +114,7 @@ export interface SoftwareProduct {
   is_featured: boolean;
   sort_order: number;
   logo: StrapiImage | null;
+  main_image?: StrapiImage | null;
   category: ProductCategory | null;
   publishedAt: string | null;
 }

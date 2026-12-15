@@ -7,20 +7,16 @@ import type { SuccessStory } from "~/lib/types";
 
 export const Route = createFileRoute("/success-stories")({
   loader: async () => {
-    try {
-      const res = await getCollection<SuccessStory>("success-stories", {
-        "sort[0]": "sort_order:asc",
-        "populate[client][populate][0]": "logo",
-        "populate[software_product]": "true",
-        "populate[gallery]": "true",
-        "populate[metrics]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "100",
-      });
-      return { stories: res.data };
-    } catch {
-      return { stories: [] };
-    }
+    const res = await getCollection<SuccessStory>("success-stories", {
+      "sort[0]": "sort_order:asc",
+      "populate[client][populate][0]": "logo",
+      "populate[software_product]": "true",
+      "populate[gallery]": "true",
+      "populate[metrics]": "true",
+      "filters[publishedAt][$notNull]": "true",
+      "pagination[pageSize]": "100",
+    });
+    return { stories: res.data };
   },
   component: SuccessStoriesPage,
 });
@@ -71,7 +67,6 @@ function SuccessStoriesPage() {
 
   useSeo({
     title:       "قصص النجاح | ألفا بيتا",
-    description: "قصص نجاح حقيقية لعملاء يعملون بأنظمة ألفا بيتا",
   });
 
   return (
@@ -79,7 +74,7 @@ function SuccessStoriesPage() {
       <PageHero
         title="قصص النجاح"
         titleEn="SUCCESS STORIES"
-        subtitle="نتائج حقيقية وقابلة للقياس حققها عملاؤنا بعد التحول إلى أنظمة ألفا بيتا"
+
       />
 
       <Container className="max-w-5xl py-14">

@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
-import { getSoftwareArtwork } from "~/lib/software-artwork";
 import { getAuthenticProductScreenshots } from "~/lib/software-media";
 import { useSeo } from "~/lib/seo";
 import { formatFileSize, formatDate, LANGUAGE_LABEL, fileExtBadge } from "~/lib/format";
@@ -62,24 +61,29 @@ export const Route = createFileRoute("/software_/$slug")({
     const product = res.data[0];
     if (!product) throw notFound();
 
-    const [downloadItems, supportArticles] = await Promise.all([
+    const [downloads, articles] = await Promise.allSettled([
       getCollection<DownloadCenterItem>("download-items", {
         "sort[0]": "sort_order:asc",
         "populate[file]": "true",
         "populate[category]": "true",
         "filters[software_product][slug][$eq]": params.slug,
         "filters[publishedAt][$notNull]": "true",
-      }).then((r) => r.data).catch(() => [] as DownloadCenterItem[]),
+      }),
       getCollection<SupportArticle>("support-articles", {
         "sort[0]": "sort_order:asc",
         "populate[category]": "true",
         "filters[software_product][slug][$eq]": params.slug,
         "filters[publishedAt][$notNull]": "true",
-      }).then((r) => r.data).catch(() => [] as SupportArticle[]),
+      }),
     ]);
 
     const screenshots = getAuthenticProductScreenshots(product.slug, product.screenshots);
-    return { product: { ...product, screenshots }, downloadItems, supportArticles };
+    return {
+      product: { ...product, screenshots },
+      downloadItems: downloads.status === "fulfilled" ? downloads.value.data : [],
+      supportArticles: articles.status === "fulfilled" ? articles.value.data : [],
+      unavailable: downloads.status === "rejected" || articles.status === "rejected",
+    };
   },
   notFoundComponent: () => (
     <main className="mx-auto max-w-2xl px-6 py-24 text-center">
@@ -230,17 +234,13 @@ function GallerySection({ product }: { product: SoftwareProductDetail }) {
 function ProductDetailPage() {
   const data = Route.useLoaderData();
   const product = data.product;
-  const artwork = getSoftwareArtwork(product.slug);
   const [failedImageSources, setFailedImageSources] = useState<string[]>([]);
   const productImage = product.main_image ?? product.screenshots?.[0] ?? null;
   const productImageSrc = productImage ? mediaUrl(productImage.url) : null;
   const hasProductImage = Boolean(productImageSrc && !failedImageSources.includes(productImageSrc));
-  const hasArtwork = Boolean(artwork && !failedImageSources.includes(artwork.src));
-  const heroArtwork = !hasProductImage && hasArtwork ? artwork : undefined;
-  const overviewArtwork = hasProductImage && hasArtwork ? artwork : undefined;
   const galleryScreenshots = (product.screenshots ?? []).filter((image) => image.id !== productImage?.id);
   const galleryProduct = { ...product, screenshots: galleryScreenshots };
-  const hasHeroVisual = hasProductImage || Boolean(heroArtwork);
+  const hasHeroVisual = hasProductImage;
   const downloadItems   = data.downloadItems ?? [];
   const supportArticles = data.supportArticles ?? [];
 
@@ -266,7 +266,6 @@ function ProductDetailPage() {
       alternateName:       product.name_ar,
       description:         product.short_description_en ?? product.short_description_ar ?? undefined,
       applicationCategory: "BusinessApplication",
-      operatingSystem:     "Web",
       url:                 pageUrl,
       ...(ogImage ? { image: ogImage } : {}),
       provider: { "@type": "Organization", name: "AlphaBeta", url: siteUrl },
@@ -287,6 +286,7 @@ function ProductDetailPage() {
   const hasResources = downloadItems.length > 0 || supportArticles.length > 0 || cmpDownloads.length > 0;
 
   const visibleSubnav = SUBNAV.filter((s) => {
+    if (s.id === "overview") return Boolean(longDesc || product.short_description_ar);
     if (s.id === "audiences") return audiences.length > 0;
     if (s.id === "features")  return features.length > 0;
     if (s.id === "modules")   return modules.length > 0;
@@ -354,18 +354,17 @@ function ProductDetailPage() {
             </div>
 
             {hasHeroVisual && (
-              <figure className={cx("ab-product-art", heroArtwork && "is-candidate-art")}>
+              <figure className="ab-product-art">
                 <div className="ab-product-art-grid" aria-hidden="true" />
                 <img
-                  src={hasProductImage ? productImageSrc ?? "" : heroArtwork?.src ?? ""}
-                  srcSet={!hasProductImage ? heroArtwork?.srcSet : undefined}
+                  src={productImageSrc ?? ""}
                   sizes={!hasProductImage ? "(min-width: 1024px) 25rem, 90vw" : undefined}
-                  alt={hasProductImage ? productImage?.alternativeText ?? product.name_ar : heroArtwork?.alt ?? product.name_ar}
-                  width={hasProductImage ? productImage?.width : heroArtwork?.width}
-                  height={hasProductImage ? productImage?.height : heroArtwork?.height}
+                  alt={productImage?.alternativeText ?? product.name_ar}
+                  width={productImage?.width}
+                  height={productImage?.height}
                   fetchPriority="high"
                   onError={() => {
-                    const failedSource = hasProductImage ? productImageSrc : heroArtwork?.src;
+                    const failedSource = productImageSrc;
                     if (failedSource) {
                       setFailedImageSources((current) =>
                         current.includes(failedSource) ? current : [...current, failedSource],
@@ -373,9 +372,6 @@ function ProductDetailPage() {
                     }
                   }}
                 />
-                {heroArtwork && (
-                  <figcaption>تصوّر بصري — ليس لقطة شاشة فعلية للنظام</figcaption>
-                )}
               </figure>
             )}
           </div>
@@ -399,39 +395,14 @@ function ProductDetailPage() {
         </Container>
       </div>
 
-      {/* ── Overview ─────────────────────────────────────── */}
-      <section
-        id="overview"
-        className={cx("scroll-mt-28 py-14", overviewArtwork && "ab-product-overview has-art")}
-      >
-        {overviewArtwork && (
-          <div className="ab-product-overview-art" aria-hidden="true">
-            <img
-              src={overviewArtwork.src}
-              srcSet={overviewArtwork.srcSet}
-              sizes="(min-width: 1024px) 32rem, 90vw"
-              alt=""
-              width={overviewArtwork.width}
-              height={overviewArtwork.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        )}
-        <Container className={overviewArtwork ? "max-w-6xl" : "max-w-4xl"}>
-          <div className={overviewArtwork ? "ab-product-overview-layout" : undefined}>
-            <div className={overviewArtwork ? "ab-product-overview-copy" : undefined}>
-              <SectionHeading align="start" eyebrow="Overview" title="عن النظام" />
-              {longDesc ?? <p className="leading-loose text-slate-600">{product.short_description_ar}</p>}
-              {overviewArtwork && (
-                <p className="ab-product-overview-note">
-                  رسم توضيحي للفكرة العامة، وليس لقطة فعلية من واجهة النظام.
-                </p>
-              )}
-            </div>
-          </div>
-        </Container>
-      </section>
+      {(longDesc || product.short_description_ar) && (
+        <section id="overview" className="scroll-mt-28 py-14">
+          <Container className="max-w-4xl">
+            <SectionHeading align="start" eyebrow="Overview" title="عن النظام" />
+            {longDesc ?? <p className="leading-loose text-slate-600">{product.short_description_ar}</p>}
+          </Container>
+        </section>
+      )}
 
       {/* ── Who is this system for? ──────────────────────── */}
       {audiences.length > 0 && (
@@ -769,10 +740,7 @@ function ProductDetailPage() {
       <section className="bg-cta py-16 text-white">
         <Container className="text-center">
           <CheckCircle2 size={36} className="mx-auto text-royal-400" />
-          <h2 className="mt-4 text-3xl font-bold">جاهز لتجربة {product.name_ar}؟</h2>
-          <p className="mx-auto mt-3 max-w-xl text-heroink-100/80">
-            تواصل مع فريقنا للحصول على عرض توضيحي مباشر أو عرض سعر مخصص لمؤسستك.
-          </p>
+          <h2 className="mt-4 text-3xl font-bold">طلبات المنتج</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/request-demo" search={{ product: product.slug }} className={buttonClass("accent", "lg")}>
               اطلب عرضاً توضيحياً

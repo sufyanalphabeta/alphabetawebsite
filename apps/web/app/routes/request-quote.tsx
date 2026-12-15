@@ -15,27 +15,26 @@ export const Route = createFileRoute("/request-quote")({
         "sort[0]": "sort_order:asc",
         "filters[publishedAt][$notNull]": "true",
       });
-      return { products: res.data };
+      return { products: res.data, unavailable: false };
     } catch {
-      return { products: [] };
+      return { products: [], unavailable: true };
     }
   },
   component: RequestQuotePage,
 });
 
 function RequestQuotePage() {
-  const { products } = Route.useLoaderData();
+  const { products, unavailable } = Route.useLoaderData();
   const { product }  = Route.useSearch();
 
   useSeo({
     title:       "اطلب عرض سعر | ألفا بيتا",
-    description: "اطلب عرض سعر مخصص لأنظمة ألفا بيتا البرمجية",
   });
 
   return (
     <main className="ab-page">
       <Container className="max-w-3xl py-10 sm:py-14">
-        <RequestForm kind="quote" products={products} preselectedSlug={product} />
+        <RequestForm kind="quote" products={products} productsUnavailable={unavailable} preselectedSlug={product} />
       </Container>
     </main>
   );

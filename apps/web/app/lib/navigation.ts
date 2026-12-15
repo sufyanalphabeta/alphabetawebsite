@@ -3,37 +3,31 @@ import { getCollection } from "~/lib/strapi";
 
 export interface ProductNavLink { label: string; to: string; description?: string }
 
-/**
- * Shown until the published product list arrives from Strapi (or if the CMS is
- * unreachable). Strapi remains the source of truth: once loaded, the menu lists
- * exactly the published products in their CMS sort order.
- */
-export const FALLBACK_PRODUCT_LINKS: ProductNavLink[] = [
-  { label: "الركيزة للتجارة والمخازن", to: "/software/rakiza-erp-system", description: "المبيعات والمشتريات والمخزون" },
-  { label: "الركيزة للمطاعم", to: "/software/rakiza-restaurant-system", description: "منتج مستقل للمطاعم والمقاهي" },
-  { label: "ألفا كير للتأمين", to: "/software/alpha-care-insurance-system", description: "إدارة التأمين" },
-  { label: "المطالبات الطبية", to: "/software/tpa-medical-claims-system", description: "إدارة المطالبات الطبية" },
-  { label: "مشاريع الركيزة", to: "/software/rakiza-projects-system", description: "إدارة المشاريع" },
-  { label: "أرشيف الركيزة", to: "/software/rakiza-archive-system", description: "الأرشفة الإلكترونية" },
-  { label: "الحضور والقوى العاملة", to: "/software/attendance-workforce-system", description: "إدارة الحضور والقوى العاملة" },
-];
-
 interface NavProduct { slug: string; name_ar: string; tagline_ar?: string | null }
 
 let cache: Promise<ProductNavLink[] | null> | null = null;
+let refreshedAt = 0;
 
 function loadProductLinks(): Promise<ProductNavLink[] | null> {
-  cache ??= getCollection<NavProduct>("software-products", {
-    "fields[0]": "slug", "fields[1]": "name_ar", "fields[2]": "tagline_ar",
-    "sort[0]": "sort_order:asc", "filters[publishedAt][$notNull]": "true",
-    "pagination[pageSize]": "50",
-  })
-    .then(({ data }) => data.length === 0 ? null : data.map((product) => ({
+  if (cache && Date.now() - refreshedAt < 60_000) return cache;
+  refreshedAt = Date.now();
+  cache = (async () => {
+    const products: NavProduct[] = [];
+    for (let page = 1, pageCount = 1; page <= pageCount; page++) {
+      const result = await getCollection<NavProduct>("software-products", {
+        "fields[0]": "slug", "fields[1]": "name_ar", "fields[2]": "tagline_ar",
+        "sort[0]": "sort_order:asc", "sort[1]": "slug:asc", status: "published",
+        "pagination[pageSize]": "100", "pagination[page]": String(page),
+      });
+      pageCount = result.meta?.pagination?.pageCount ?? 1;
+      products.push(...result.data);
+    }
+    return products.map((product) => ({
       label: product.name_ar,
       to: `/software/${product.slug}`,
       description: product.tagline_ar ?? undefined,
-    })))
-    .catch(() => { cache = null; return null; });
+    }));
+  })().catch(() => { cache = null; return null; });
   return cache;
 }
 
@@ -47,7 +41,7 @@ export function useProductNavLinks(eager = false): ProductNavLink[] {
 
   useEffect(() => {
     let active = true;
-    const run = () => { void loadProductLinks().then((result) => { if (active && result) setLinks(result); }); };
+    const run = () => { void loadProductLinks().then((result) => { if (active && result !== null) setLinks(result); }); };
     if (eager) { run(); return () => { active = false; }; }
     const idle = window.requestIdleCallback
       ? window.requestIdleCallback(run, { timeout: 4000 })
@@ -59,5 +53,5 @@ export function useProductNavLinks(eager = false): ProductNavLink[] {
     };
   }, [eager]);
 
-  return links ?? FALLBACK_PRODUCT_LINKS;
+  return links ?? [];
 }

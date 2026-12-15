@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { createEntry } from "~/lib/strapi";
+import { useEditorial } from "~/lib/editorial";
+import { EditorialHeroMedia } from "~/components/EditorialContent";
 import { Button, cx } from "~/components/ui";
 import type { SoftwareProduct } from "~/lib/types";
 
@@ -10,6 +12,7 @@ export interface RequestFormProps {
   /** "demo" | "quote" — controls labels and the submission subject */
   kind: "demo" | "quote";
   products: SoftwareProduct[];
+  productsUnavailable: boolean;
   /** Preselected product slug (from ?product= search param) */
   preselectedSlug?: string;
 }
@@ -18,21 +21,20 @@ const COPY = {
   demo: {
     title_ar: "اطلب عرضاً توضيحياً",
     title_en: "REQUEST A DEMO",
-    intro:    "املأ النموذج وسيتواصل معك فريقنا لترتيب عرض توضيحي مباشر للنظام.",
     subject:  "طلب عرض توضيحي",
     button:   "إرسال طلب العرض التوضيحي",
   },
   quote: {
     title_ar: "اطلب عرض سعر",
     title_en: "REQUEST A QUOTE",
-    intro:    "أخبرنا عن احتياجك وسنوافيك بعرض سعر مخصص لمؤسستك.",
     subject:  "طلب عرض سعر",
     button:   "إرسال طلب عرض السعر",
   },
 } as const;
 
-export function RequestForm({ kind, products, preselectedSlug }: RequestFormProps) {
+export function RequestForm({ kind, products, productsUnavailable, preselectedSlug }: RequestFormProps) {
   const copy = COPY[kind];
+  const { page } = useEditorial();
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -73,14 +75,16 @@ export function RequestForm({ kind, products, preselectedSlug }: RequestFormProp
     <>
       <header className="ab-request-form-heading">
         <p className="ab-page-eyebrow">{copy.title_en}</p>
-        <h1 className="ab-page-title">{copy.title_ar}</h1>
-        <p className="ab-page-lead">{copy.intro}</p>
+        <h1 className="ab-page-title">{page?.hero?.heading_ar || page?.title || copy.title_ar}</h1>
+        {page?.hero?.subheading_ar && <p className="ab-page-lead">{page.hero.subheading_ar}</p>}
+        <EditorialHeroMedia hero={page?.hero} />
       </header>
 
       <form
         onSubmit={handleSubmit}
         className="ab-request-form ab-card space-y-4 p-5 sm:p-7"
       >
+        {productsUnavailable && <p role="status">تعذّر تحميل قائمة البرامج. يمكنك إرسال الطلب دون تحديد برنامج.</p>}
         <label className="sr-only" htmlFor={`request-${kind}-product`}>النظام (اختياري)</label>
         <select id={`request-${kind}-product`} name="product" defaultValue={preselectedSlug ?? ""} className={FIELD}>
           <option value="">— اختر النظام (اختياري) —</option>

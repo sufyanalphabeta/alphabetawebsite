@@ -1,10 +1,11 @@
+import { useEditorial } from "~/lib/editorial";
+import { EditorialHeroMedia } from "~/components/EditorialContent";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, MonitorCheck } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
-import { getSoftwareArtwork } from "~/lib/software-artwork";
-import { Badge, Card, Container, cx, EmptyState, LinkButton } from "~/components/ui";
+import { Badge, Card, Container, cx, EmptyState } from "~/components/ui";
 import type { SoftwareProduct } from "~/lib/types";
 
 export const Route = createFileRoute("/software")({
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/software")({
       const res = await getCollection<SoftwareProduct>("software-products", {
         "sort[0]":    "sort_order:asc",
         "populate[logo]": "true",
+        "populate[main_image]": "true",
         "populate[category]": "true",
         "filters[publishedAt][$notNull]": "true",
         "pagination[pageSize]": "50",
@@ -26,22 +28,12 @@ export const Route = createFileRoute("/software")({
 });
 
 function ProductCard({ product }: { product: SoftwareProduct }) {
-  const artwork = getSoftwareArtwork(product.slug);
+  const image = product.main_image;
 
   return (
     <Link to="/software/$slug" params={{ slug: product.slug }} className="ab-software-card-link group">
       <Card className={cx("ab-software-card", product.is_featured && "is-featured")}>
-        {artwork && (
-          <div className="ab-software-card-art">
-            <div className="ab-software-card-grid" aria-hidden="true" />
-            <img src={artwork.src} srcSet={artwork.srcSet}
-              sizes="(min-width: 1024px) 13rem, (min-width: 640px) 28vw, 55vw"
-              alt={artwork.alt} width={artwork.width} height={artwork.height}
-              loading="lazy" decoding="async" />
-            <span>تصوّر بصري</span>
-          </div>
-        )}
-
+        {image?.url && <div className="ab-software-card-art"><img src={mediaUrl(image.url) ?? undefined} alt={image.alternativeText ?? ""} width={image.width} height={image.height} loading="lazy" /></div>}
         <div className="ab-software-card-content">
           <div className="flex items-start gap-3">
             <span className="ab-software-logo">
@@ -77,12 +69,12 @@ function ProductCard({ product }: { product: SoftwareProduct }) {
 }
 
 function SoftwarePage() {
+  const { page } = useEditorial();
   const { products, failed } = Route.useLoaderData();
   const [category, setCategory] = useState("");
 
   useSeo({
     title:       "منظومة البرمجيات | ألفا بيتا",
-    description: "استعرض أنظمة ألفا بيتا المتكاملة: التأمين، الطبي، ERP، الموارد البشرية والمزيد",
   });
 
   const categories = useMemo(
@@ -98,33 +90,17 @@ function SoftwarePage() {
         <Container className="ab-software-hero-content">
           <div className="ab-software-hero-copy">
             <p className="ab-page-eyebrow">SOFTWARE PORTFOLIO</p>
-            <h1 className="ab-software-hero-title">منظومة البرمجيات</h1>
-            <p className="ab-page-lead">
-              أنظمة مؤسسية متكاملة، عربية أولاً، قابلة للتخصيص — صممت لتدير أعمالك من طرف إلى طرف.
-            </p>
+            <h1 className="ab-software-hero-title">{page?.hero?.heading_ar || page?.title || "البرمجيات"}</h1><EditorialHeroMedia hero={page?.hero} />
+            {page?.hero?.subheading_ar && <p className="ab-page-lead">{page.hero.subheading_ar}</p>}
             <div className="ab-software-hero-actions">
               <Link to="/contact" className="ab-button ab-button-primary">تواصل مع فريقنا</Link>
               <a href="#software-products" className="ab-software-hero-link">
                 استكشف الأنظمة <ArrowLeft size={16} aria-hidden="true" />
               </a>
             </div>
-            <p className="ab-software-preview-note">
-              <span aria-hidden="true" />
-              الرسومات تصورات بصرية وليست لقطات فعلية للأنظمة.
-            </p>
           </div>
           <figure className="ab-software-hero-art">
             <div className="ab-software-hero-orbit" aria-hidden="true" />
-            <img
-              src="/design-assets/glass-technology/products/software-development.webp"
-              srcSet="/design-assets/glass-technology/products/software-development-320.webp 320w, /design-assets/glass-technology/products/software-development.webp 428w"
-              sizes="(min-width: 1024px) 24rem, 90vw"
-              alt="تصور زجاجي توضيحي لتطوير البرمجيات"
-              width="428"
-              height="604"
-              fetchPriority="high"
-            />
-            <figcaption>تطوير البرمجيات · تصوّر بصري</figcaption>
           </figure>
         </Container>
       </section>
@@ -134,7 +110,7 @@ function SoftwarePage() {
         <div className="ab-software-list-heading">
           <div>
             <p className="ab-section-eyebrow">PRODUCTS &amp; SOLUTIONS</p>
-            <h2>حلول برمجية لمجالات عمل مختلفة</h2>
+            <h2>البرمجيات</h2>
           </div>
           <p>استكشف الأنظمة، ثم افتح صفحة أي منتج لمعرفة تفاصيله ومكوّناته.</p>
         </div>
@@ -181,17 +157,6 @@ function SoftwarePage() {
           </div>
         )}
 
-        {/* CTA */}
-        <div className="mt-14 rounded-2xl bg-cta px-8 py-10 text-center text-white">
-          <h2 className="text-2xl font-bold">لم تجد ما يناسب احتياجك بالضبط؟</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-heroink-100/80">
-            نطوّر حلولاً مخصصة بالكامل — أخبرنا عن متطلباتك وسنقترح المسار الأنسب.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <LinkButton to="/request-demo" variant="accent">اطلب عرضاً توضيحياً</LinkButton>
-            <LinkButton to="/contact" variant="ghostDark">تواصل معنا</LinkButton>
-          </div>
-        </div>
         </Container>
       </section>
     </main>

@@ -1,3 +1,5 @@
+import { EditorialText } from "~/components/EditorialContent";
+import { mediaUrl } from "~/lib/strapi";
 import { createFileRoute } from "@tanstack/react-router";
 import { Compass, Target } from "lucide-react";
 import { getSingle } from "~/lib/strapi";
@@ -7,12 +9,8 @@ import type { CompanyProfile } from "~/lib/types";
 
 export const Route = createFileRoute("/about")({
   loader: async () => {
-    try {
-      const res = await getSingle<CompanyProfile>("company-profile");
-      return { profile: res.data };
-    } catch {
-      return { profile: null };
-    }
+    const res = await getSingle<CompanyProfile>("company-profile", { "populate[hero_image]": "true" });
+    return { profile: res.data };
   },
   component: AboutPage,
 });
@@ -22,7 +20,6 @@ function AboutPage() {
 
   useSeo({
     title:       "من نحن | ألفا بيتا",
-    description: "تعرف على ألفا بيتا — شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات",
   });
 
   return (
@@ -30,15 +27,18 @@ function AboutPage() {
       <PageHero
         title="من نحن"
         titleEn="ABOUT ALPHABETA"
-        subtitle="شركة ليبية متخصصة في تطوير الأنظمة البرمجية للمؤسسات — نمزج الخبرة المحلية بالمعايير العالمية"
+
       />
 
       <Container className="max-w-4xl py-14">
+        {profile?.hero_image?.url && <img src={mediaUrl(profile.hero_image.url) ?? undefined} alt={profile.hero_image.alternativeText ?? ""} className="mb-8 max-h-72 rounded-xl object-contain" />}
+        <EditorialText body={profile?.about_ar} />
+        <EditorialText body={profile?.values_ar} />
         {/* Stats */}
         {(profile?.founded_year || profile?.employee_count || profile?.headquarters_ar) && (
           <div className="mb-12 grid grid-cols-2 gap-6 sm:grid-cols-3">
             {profile.founded_year && <StatTile value={String(profile.founded_year)} label="سنة التأسيس" />}
-            {profile.employee_count && <StatTile value={`+${profile.employee_count}`} label="موظف متخصص" />}
+            {profile.employee_count && <StatTile value={String(profile.employee_count)} label="موظف متخصص" />}
             {profile.headquarters_ar && <StatTile value={profile.headquarters_ar} label="المقر الرئيسي" />}
           </div>
         )}

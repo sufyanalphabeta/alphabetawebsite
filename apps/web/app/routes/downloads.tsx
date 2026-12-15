@@ -7,25 +7,21 @@ import type { DownloadCategory, DownloadCenterItem } from "~/lib/types";
 
 export const Route = createFileRoute("/downloads")({
   loader: async () => {
-    try {
-      const [catsRes, itemsRes] = await Promise.all([
-        getCollection<DownloadCategory>("download-categories", {
-          "sort[0]": "sort_order:asc",
-          "pagination[pageSize]": "100",
-        }),
-        getCollection<DownloadCenterItem>("download-items", {
-          "sort[0]": "sort_order:asc",
-          "populate[file]": "true",
-          "populate[category]": "true",
-          "populate[software_product]": "true",
-          "filters[publishedAt][$notNull]": "true",
-          "pagination[pageSize]": "100",
-        }),
-      ]);
-      return { categories: catsRes.data, items: itemsRes.data };
-    } catch {
-      return { categories: [], items: [] };
-    }
+    const [catsRes, itemsRes] = await Promise.all([
+      getCollection<DownloadCategory>("download-categories", {
+        "sort[0]": "sort_order:asc",
+        "pagination[pageSize]": "100",
+      }),
+      getCollection<DownloadCenterItem>("download-items", {
+        "sort[0]": "sort_order:asc",
+        "populate[file]": "true",
+        "populate[category]": "true",
+        "populate[software_product]": "true",
+        "filters[publishedAt][$notNull]": "true",
+        "pagination[pageSize]": "100",
+      }),
+    ]);
+    return { categories: catsRes.data, items: itemsRes.data };
   },
   component: DownloadsPage,
 });
@@ -35,7 +31,6 @@ function DownloadsPage() {
 
   useSeo({
     title:       "مركز التحميلات | ألفا بيتا",
-    description: "بروشورات وأدلة مستخدم وعروض تقديمية وأدوات لأنظمة ألفا بيتا",
   });
 
   return (
@@ -43,7 +38,7 @@ function DownloadsPage() {
       <PageHero
         title="مركز التحميلات"
         titleEn="DOWNLOADS CENTER"
-        subtitle="بروشورات، أدلة مستخدم، عروض تقديمية، وأدوات — كل ملفات الأنظمة في مكان واحد"
+
       >
         {categories.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">

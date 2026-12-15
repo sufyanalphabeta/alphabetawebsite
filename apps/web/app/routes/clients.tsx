@@ -2,25 +2,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, MapPin } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
-import { Badge, Card, Container, EmptyState, PageHero, SectionHeading } from "~/components/ui";
-import { LibyaMap } from "~/components/LibyaMap";
+import { Badge, Card, Container, EmptyState, PageHero } from "~/components/ui";
 import type { Client } from "~/lib/types";
 
 export const Route = createFileRoute("/clients")({
   loader: async () => {
-    try {
-      const res = await getCollection<Client>("clients", {
-        "sort[0]": "sort_order:asc",
-        "populate[logo]": "true",
-        "populate[industry]": "true",
-        "populate[software_products]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "100",
-      });
-      return { clients: res.data };
-    } catch {
-      return { clients: [] };
-    }
+    const res = await getCollection<Client>("clients", {
+      "sort[0]": "sort_order:asc",
+      "populate[logo]": "true",
+      "populate[industry]": "true",
+      "populate[software_products]": "true",
+      "filters[publishedAt][$notNull]": "true",
+      "pagination[pageSize]": "100",
+    });
+    return { clients: res.data };
   },
   component: ClientsPage,
 });
@@ -30,7 +25,6 @@ function ClientsPage() {
 
   useSeo({
     title:       "عملاؤنا | ألفا بيتا",
-    description: "مؤسسات وشركات تثق في أنظمة ألفا بيتا البرمجية",
   });
 
   return (
@@ -38,7 +32,7 @@ function ClientsPage() {
       <PageHero
         title="عملاؤنا"
         titleEn="OUR CLIENTS"
-        subtitle="مؤسسات رائدة في التأمين والرعاية الصحية والقطاع غير الربحي تدير أعمالها اليومية بأنظمة ألفا بيتا"
+
       />
 
       {/* Logo wall */}
@@ -58,18 +52,6 @@ function ClientsPage() {
           </Container>
         </section>
       )}
-
-      {/* Coverage map */}
-      <section className="bg-surface py-16">
-        <Container>
-          <SectionHeading
-            eyebrow="Coverage"
-            title="حضور يغطي ليبيا"
-            description="ندعم عملاءنا ميدانياً في المدن الرئيسية، مع إمكانية النشر السحابي في أي مكان"
-          />
-          <LibyaMap />
-        </Container>
-      </section>
 
       <Container className="py-14">
         {clients.length === 0 ? (

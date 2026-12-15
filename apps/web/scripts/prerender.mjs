@@ -1,4 +1,4 @@
-// Pre-renders /software and every published product page into dist/.
+// Pre-renders the corporate pages and published catalog routes into dist/.
 //
 //   node scripts/prerender.mjs            (after `vite build` and the SSR build)
 //
@@ -13,8 +13,8 @@
 //   SITEMAP_EXCLUDE_SLUGS  comma list of published products to keep out of
 //                      sitemap.xml (e.g. legacy duplicates awaiting cleanup).
 //
-// The build fails (exit 1) when the CMS cannot be reached, returns no
-// published products, or any page renders with an error, a not-found state or
+// The build fails (exit 1) when the CMS cannot be reached or any page
+// renders with an error, a not-found state or
 // a failed CMS request: a partial set of pages is never written.
 //
 // Also rewrites dist/sitemap.xml: the fixed pages of public/sitemap.xml plus
@@ -66,24 +66,33 @@ async function fetchJson(url, attempts = 3) {
   throw lastError;
 }
 
-const products = [];
-for (let page = 1; ; page++) {
-  const url = `${buildCms}/api/software-products?fields[0]=slug&fields[1]=name_ar&fields[2]=updatedAt`
-    + `&filters[publishedAt][$notNull]=true&sort[0]=slug:asc&pagination[page]=${page}&pagination[pageSize]=100`;
-  let body;
-  try {
-    body = await fetchJson(url);
-  } catch (error) {
-    fail(`cannot read the published product list from the CMS (${error.message}).`);
+async function readSlugs(endpoint, query) {
+  const entries = [];
+  for (let page = 1; ; page++) {
+    const url = `${buildCms}/api/${endpoint}?fields[0]=slug&${query}`
+      + `&sort[0]=slug:asc&pagination[page]=${page}&pagination[pageSize]=100`;
+    let body;
+    try {
+      body = await fetchJson(url);
+    } catch (error) {
+      fail(`cannot read ${endpoint} from the CMS (${error.message}).`);
+    }
+    const pageCount = body?.meta?.pagination?.pageCount;
+    if (!Array.isArray(body?.data) || !Number.isSafeInteger(pageCount) || pageCount < 0 ||
+      body.data.some((entry) => typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug))) {
+      fail(`invalid paginated slug response for ${endpoint}`);
+    }
+    entries.push(...body.data);
+    if (page >= pageCount) return entries;
   }
-  if (!Array.isArray(body?.data)) fail("unexpected CMS response for software-products (no data array)");
-  products.push(...body.data);
-  const pageCount = body.meta?.pagination?.pageCount ?? 1;
-  if (page >= pageCount) break;
 }
-if (products.length === 0) fail("the CMS returned no published software products");
-for (const p of products) {
-  if (typeof p.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)) fail(`invalid product slug: ${JSON.stringify(p.slug)}`);
+const [products, supportCategories, downloadCategories] = await Promise.all([
+  readSlugs("software-products", "fields[1]=name_ar&fields[2]=updatedAt&status=published"),
+  readSlugs("support-categories", ""),
+  readSlugs("download-categories", ""),
+]);
+if (products.some((product) => typeof product.name_ar !== "string" || !product.name_ar.trim())) {
+  fail("the CMS returned a product without a name");
 }
 log(`${products.length} published products: ${products.map((p) => p.slug).join(", ")}`);
 
@@ -111,6 +120,7 @@ function headTags(route, seo) {
     meta("property", "og:image", seo.ogImage),
     meta("property", "og:url", canonical),
     meta("name", "twitter:card", seo.twitterCard ?? "summary_large_image"),
+    meta("name", "twitter:site", seo.twitterHandle),
     meta("name", "twitter:title", seo.ogTitle ?? seo.title),
     meta("name", "twitter:description", seo.ogDescription ?? seo.description),
     meta("name", "twitter:image", seo.ogImage),
@@ -119,16 +129,29 @@ function headTags(route, seo) {
   ].filter(Boolean).join("\n    ");
 }
 
-const routes = [
-  { route: "/software", expect: null },
-  ...products.map((p) => ({ route: `/software/${p.slug}`, expect: p.name_ar, product: p })),
-];
 const staticSitemap = await readFile(join(webRoot, "public", "sitemap.xml"), "utf8");
 const staticLocs = [...staticSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
 if (staticLocs.length === 0) fail("public/sitemap.xml has no <loc> entries");
 const staticOrigin = new URL(staticLocs[0]).origin;
+const siteOrigin = /^https:\/\//.test(publicSite) ? new URL(publicSite).origin : staticOrigin;
+function hasOwnCanonical(canonical, route) {
+  if (!canonical) return true;
+  try {
+    return new URL(canonical, siteOrigin).href === new URL(route, siteOrigin).href;
+  } catch {
+    return false;
+  }
+}
+const fixedPaths = staticLocs.map((loc) => new URL(loc).pathname).filter((route) => !route.startsWith("/software/"));
+const routes = [
+  ...fixedPaths.map((route) => ({ route })),
+  ...products.map((p) => ({ route: `/software/${p.slug}`, expect: p.name_ar, product: p })),
+  ...supportCategories.map(({ slug }) => ({ route: `/support/category/${slug}` })),
+  ...downloadCategories.map(({ slug }) => ({ route: `/downloads/category/${slug}` })),
+];
 const sitemapProducts = [];
 const sitemapSkipped = [];
+const excludedPaths = new Set();
 const excludeSlugs = new Set((process.env.SITEMAP_EXCLUDE_SLUGS ?? "").split(",").map((v) => v.trim()).filter(Boolean));
 const TEST_SLUG = /(^|-)(test|testing|demo|sample|dummy|tmp|temp|draft|copy)(-|$)/;
 const pages = [];
@@ -144,27 +167,18 @@ for (const { route, expect, product } of routes) {
   if (result.status !== "ok") fail(`${route}: route state "${result.status}"${result.error ? ` (${result.error})` : ""}`);
   if (failedFetches.length) fail(`${route}: CMS request failed: ${failedFetches.map((f) => `${f.path} → ${f.error}`).join("; ")}`);
   if (!result.seo?.title) fail(`${route}: page did not set its SEO title`);
+  if (result.seo.noIndex || !hasOwnCanonical(result.seo.canonical, route)) excludedPaths.add(route);
   if (!/<h1[\s>]/.test(result.html)) fail(`${route}: rendered markup has no <h1>`);
   if (expect && !result.html.includes(escText(expect))) fail(`${route}: product name "${expect}" missing from markup`);
 
   let html = template.replace('<div id="root"></div>', `<div id="root" data-prerendered="">${result.html}</div>`);
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(result.seo.title)}</title>\n    ${headTags(route, result.seo)}`);
-  pages.push({ route, file: join(distDir, `${route.slice(1)}.html`), html });
+  pages.push({ route, file: join(distDir, route === "/" ? "home.html" : `${route.slice(1)}.html`), html });
   report.push({ route, bytes: Buffer.byteLength(html), title: result.seo.title, cmsRequests: result.fetches.length });
   if (product) {
     const canonical = result.seo.canonical;
-    const ownUrl = (value) => {
-      if (!value) return true;
-      const origin = publicSite || staticOrigin;
-      try {
-        const url = new URL(value, origin);
-        return url.href === new URL(route, origin).href;
-      } catch {
-        return false;
-      }
-    };
     const reason = result.seo.noIndex ? "SEO no_index"
-      : !ownUrl(canonical) ? `canonical points to ${canonical}`
+      : !hasOwnCanonical(canonical, route) ? `canonical points to ${canonical}`
       : excludeSlugs.has(product.slug) ? "SITEMAP_EXCLUDE_SLUGS"
       : TEST_SLUG.test(product.slug) ? "test/demo slug" : null;
     if (reason) sitemapSkipped.push({ slug: product.slug, reason });
@@ -174,14 +188,14 @@ for (const { route, expect, product } of routes) {
 }
 
 // ── 3. Sitemap (fixed pages from public/sitemap.xml + indexable products) ────
-const siteOrigin = /^https:\/\//.test(publicSite) ? new URL(publicSite).origin : staticOrigin;
-const fixedPaths = staticLocs.map((loc) => new URL(loc).pathname).filter((p) => !p.startsWith("/software/"));
 const escXml = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const urlEntry = (path, lastmod) => `  <url><loc>${escXml(siteOrigin + path)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
 const softwareIndex = fixedPaths.indexOf("/software");
 if (softwareIndex < 0) fail("public/sitemap.xml must list /software");
-const entries = fixedPaths.map((p) => urlEntry(p));
-entries.splice(softwareIndex + 1, 0, ...sitemapProducts.map((p) => urlEntry(p.route, p.lastmod)));
+const entries = fixedPaths.flatMap((path, index) => [
+  ...(excludedPaths.has(path) ? [] : [urlEntry(path)]),
+  ...(index === softwareIndex ? sitemapProducts.map((product) => urlEntry(product.route, product.lastmod)) : []),
+]);
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
 if (new Set(entries).size !== entries.length) fail("sitemap would contain duplicate URLs");
 log(`sitemap: ${fixedPaths.length} fixed pages + ${sitemapProducts.length} products on ${siteOrigin}`
@@ -190,6 +204,8 @@ log(`sitemap: ${fixedPaths.length} fixed pages + ${sitemapProducts.length} produ
 // ── 4. Write (only after every page rendered) ────────────────────────────────
 await rm(join(distDir, "software"), { recursive: true, force: true });
 await rm(join(distDir, "software.html"), { force: true });
+await rm(join(distDir, "support", "category"), { recursive: true, force: true });
+await rm(join(distDir, "downloads", "category"), { recursive: true, force: true });
 for (const page of pages) {
   await mkdir(dirname(page.file), { recursive: true });
   await writeFile(`${page.file}.tmp`, page.html);

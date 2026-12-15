@@ -7,18 +7,14 @@ import type { Testimonial } from "~/lib/types";
 
 export const Route = createFileRoute("/testimonials")({
   loader: async () => {
-    try {
-      const res = await getCollection<Testimonial>("testimonials", {
-        "sort[0]": "sort_order:asc",
-        "populate[image]": "true",
-        "populate[client]": "true",
-        "filters[publishedAt][$notNull]": "true",
-        "pagination[pageSize]": "100",
-      });
-      return { testimonials: res.data };
-    } catch {
-      return { testimonials: [] as Testimonial[] };
-    }
+    const res = await getCollection<Testimonial>("testimonials", {
+      "sort[0]": "sort_order:asc",
+      "populate[image]": "true",
+      "populate[client]": "true",
+      "filters[publishedAt][$notNull]": "true",
+      "pagination[pageSize]": "100",
+    });
+    return { testimonials: res.data };
   },
   component: TestimonialsPage,
 });
@@ -28,7 +24,6 @@ function TestimonialsPage() {
 
   useSeo({
     title:       "آراء العملاء | ألفا بيتا",
-    description: "ماذا يقول عملاؤنا عن أنظمة ألفا بيتا",
   });
 
   return (
@@ -36,7 +31,7 @@ function TestimonialsPage() {
       <PageHero
         title="آراء العملاء"
         titleEn="TESTIMONIALS"
-        subtitle="شهادات حقيقية من مدراء ومسؤولين يعملون بأنظمتنا يومياً"
+
       />
 
       <Container className="py-14">

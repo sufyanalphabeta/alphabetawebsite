@@ -8,24 +8,20 @@ import type { SupportArticle, SupportCategory } from "~/lib/types";
 
 export const Route = createFileRoute("/support")({
   loader: async () => {
-    try {
-      const [catsRes, articlesRes] = await Promise.all([
-        getCollection<SupportCategory>("support-categories", {
-          "sort[0]": "sort_order:asc",
-          "pagination[pageSize]": "100",
-        }),
-        getCollection<SupportArticle>("support-articles", {
-          "sort[0]": "sort_order:asc",
-          "populate[category]": "true",
-          "populate[software_product]": "true",
-          "filters[publishedAt][$notNull]": "true",
-          "pagination[pageSize]": "100",
-        }),
-      ]);
-      return { categories: catsRes.data, articles: articlesRes.data };
-    } catch {
-      return { categories: [], articles: [] };
-    }
+    const [catsRes, articlesRes] = await Promise.all([
+      getCollection<SupportCategory>("support-categories", {
+        "sort[0]": "sort_order:asc",
+        "pagination[pageSize]": "100",
+      }),
+      getCollection<SupportArticle>("support-articles", {
+        "sort[0]": "sort_order:asc",
+        "populate[category]": "true",
+        "populate[software_product]": "true",
+        "filters[publishedAt][$notNull]": "true",
+        "pagination[pageSize]": "100",
+      }),
+    ]);
+    return { categories: catsRes.data, articles: articlesRes.data };
   },
   component: SupportPage,
 });
@@ -41,7 +37,6 @@ function SupportPage() {
 
   useSeo({
     title:       "مركز الدعم | ألفا بيتا",
-    description: "أدلة التثبيت والاستخدام وحل المشكلات لأنظمة ألفا بيتا",
   });
 
   return (
@@ -49,7 +44,7 @@ function SupportPage() {
       <PageHero
         title="كيف يمكننا مساعدتك؟"
         titleEn="SUPPORT CENTER"
-        subtitle="أدلة التثبيت والاستخدام، حلول المشكلات الشائعة، وإجابات لأكثر الأسئلة تكراراً"
+
       />
 
       <Container className="max-w-5xl py-12">
@@ -87,7 +82,6 @@ function SupportPage() {
         {/* Contact support CTA */}
         <div className="mt-12 rounded-2xl bg-cta p-8 text-center text-white">
           <h2 className="text-xl font-bold">لم تجد ما تبحث عنه؟</h2>
-          <p className="mt-1.5 text-sm text-heroink-100/75">فريق الدعم الفني جاهز لمساعدتك على مدار الساعة</p>
           <LinkButton to="/contact" variant="accent" className="mt-5">تواصل مع الدعم الفني</LinkButton>
         </div>
       </Container>

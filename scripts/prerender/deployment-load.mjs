@@ -10,6 +10,8 @@ if (!base || !stopFile || !reportFile || !["127.0.0.1", "localhost", "[::1]"].in
 const pages = ["/", "/software", "/software/rakiza-erp-system", "/commerce"];
 const durations = [];
 const status = {};
+const releaseProbeStatus = {};
+let releaseProbeErrors = 0;
 const releaseIdentities = new Set();
 const results = { requests: 0, initialConnectionFailures: 0, initialHttpErrors: 0, retried: 0, finalFailures: 0, missingAssets: 0 };
 async function request(path, asset = false) {
@@ -44,8 +46,16 @@ async function visitor(offset) {
     const assets = new Set([...body.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]));
     await Promise.all([...assets].map((asset) => request(asset, true)));
     if (n % 8 === 0) {
-      const marker = await request("/alphabeta-release.txt");
-      if (/^(sha256:[a-f0-9]{64}|hold-[a-f0-9-]{36})\s*$/.test(marker)) releaseIdentities.add(marker.trim());
+      // The rebuild writes the marker after the container starts serving.
+      // Measure this diagnostic separately from pages and assets.
+      try {
+        const probe = await fetch(new URL("/alphabeta-release.txt", base), { signal: AbortSignal.timeout(2_000), redirect: "manual" });
+        releaseProbeStatus[probe.status] = (releaseProbeStatus[probe.status] ?? 0) + 1;
+        const marker = await probe.text();
+        if (probe.ok && /^(sha256:[a-f0-9]{64}|hold-[a-f0-9-]{36})\s*$/.test(marker)) releaseIdentities.add(marker.trim());
+      } catch {
+        releaseProbeErrors++;
+      }
     }
     await setTimeout(75);
   }
@@ -54,6 +64,6 @@ await Promise.all(pages.map((_, i) => visitor(i)));
 durations.sort((a, b) => a - b);
 const percentile = (p) => durations.length ? Math.round(durations[Math.ceil(p * durations.length) - 1]) : null;
 const report = { ...results, status, p50Ms: percentile(0.5), p95Ms: percentile(0.95), p99Ms: percentile(0.99),
-  maxMs: percentile(1), releaseIdentities: [...releaseIdentities] };
+  maxMs: percentile(1), releaseProbeStatus, releaseProbeErrors, releaseIdentities: [...releaseIdentities] };
 await writeFile(reportFile, JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report));

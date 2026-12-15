@@ -55,6 +55,7 @@ RUN if [ "$PRERENDER" = "true" ]; then \
       PRERENDER_CMS_URL="$PRERENDER_CMS_URL" pnpm build:ssr && \
       PRERENDER_CMS_URL="$PRERENDER_CMS_URL" pnpm prerender; \
     else \
+      cp dist/index.html dist/software-spa.html; \
       echo "[prerender] PRERENDER=$PRERENDER: serving the client-rendered site only"; \
     fi
 

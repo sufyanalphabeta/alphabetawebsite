@@ -1,3 +1,5 @@
+import { useEditorial } from "~/lib/editorial";
+import { EditorialHeroMedia } from "~/components/EditorialContent";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, ComponentProps } from "react";
 import { Link } from "@tanstack/react-router";
@@ -323,6 +325,7 @@ export function PageHero({
   subtitle?: string;
   children?: ReactNode;
 }) {
+  const { page } = useEditorial();
   return (
     <section className="ab-page-hero">
       <Container className="py-9 sm:py-12">
@@ -331,11 +334,12 @@ export function PageHero({
             {titleEn}
           </p>
         )}
-        <h1 className="ab-page-title">{title}</h1>
-        {subtitle && (
+        <h1 className="ab-page-title">{page?.hero?.heading_ar || page?.title || title}</h1>
+        {(page?.hero?.subheading_ar || subtitle) && (
           <p className="ab-page-lead">{subtitle}</p>
         )}
         {children && <div className="ab-page-hero-extra">{children}</div>}
+        <EditorialHeroMedia hero={page?.hero} />
       </Container>
     </section>
   );
@@ -350,12 +354,14 @@ export function CorporatePageHero({
   title: string;
   description?: string;
 }) {
+  const { page } = useEditorial();
   return (
     <section className="ab-page-hero">
       <Container className="py-9 sm:py-12">
         <p className="ab-page-eyebrow">{eyebrow}</p>
-        <h1 className="ab-page-title">{title}</h1>
-        {description && <p className="ab-page-lead">{description}</p>}
+        <h1 className="ab-page-title">{page?.hero?.heading_ar || page?.title || title}</h1>
+        {(page?.hero?.subheading_ar || description) && <p className="ab-page-lead">{page?.hero?.subheading_ar || description}</p>}
+        <EditorialHeroMedia hero={page?.hero} />
       </Container>
     </section>
   );

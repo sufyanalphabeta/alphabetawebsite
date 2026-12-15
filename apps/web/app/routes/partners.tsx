@@ -7,24 +7,20 @@ import type { Partner, PartnerType } from "~/lib/types";
 
 export const Route = createFileRoute("/partners")({
   loader: async () => {
-    try {
-      const [partnersRes, typesRes] = await Promise.all([
-        getCollection<Partner>("partners", {
-          "sort[0]": "sort_order:asc",
-          "populate[logo]": "true",
-          "populate[partner_type]": "true",
-          "filters[publishedAt][$notNull]": "true",
-          "pagination[pageSize]": "100",
-        }),
-        getCollection<PartnerType>("partner-types", {
-          "sort[0]": "sort_order:asc",
-          "pagination[pageSize]": "100",
-        }),
-      ]);
-      return { partners: partnersRes.data, types: typesRes.data };
-    } catch {
-      return { partners: [], types: [] };
-    }
+    const [partnersRes, typesRes] = await Promise.all([
+      getCollection<Partner>("partners", {
+        "sort[0]": "sort_order:asc",
+        "populate[logo]": "true",
+        "populate[partner_type]": "true",
+        "filters[publishedAt][$notNull]": "true",
+        "pagination[pageSize]": "100",
+      }),
+      getCollection<PartnerType>("partner-types", {
+        "sort[0]": "sort_order:asc",
+        "pagination[pageSize]": "100",
+      }),
+    ]);
+    return { partners: partnersRes.data, types: typesRes.data };
   },
   component: PartnersPage,
 });
@@ -73,7 +69,6 @@ function PartnersPage() {
 
   useSeo({
     title:       "شركاؤنا | ألفا بيتا",
-    description: "شركاء ألفا بيتا التقنيون والاستراتيجيون",
   });
 
   const ungrouped = partners.filter((p) => !p.partner_type);
@@ -83,7 +78,7 @@ function PartnersPage() {
       <PageHero
         title="شركاؤنا"
         titleEn="OUR PARTNERS"
-        subtitle="نبني مع كبرى الشركات التقنية العالمية شراكات تضمن لعملائنا أحدث التقنيات وأفضل بنية تحتية"
+
       />
 
       <Container className="py-14">

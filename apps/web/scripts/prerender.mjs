@@ -68,6 +68,7 @@ async function fetchJson(url, attempts = 3) {
 
 async function readSlugs(endpoint, query) {
   const entries = [];
+  const slugs = new Set();
   for (let page = 1; ; page++) {
     const url = `${buildCms}/api/${endpoint}?fields[0]=slug&${query}`
       + `&sort[0]=slug:asc&pagination[page]=${page}&pagination[pageSize]=100`;
@@ -79,8 +80,13 @@ async function readSlugs(endpoint, query) {
     }
     const pageCount = body?.meta?.pagination?.pageCount;
     if (!Array.isArray(body?.data) || !Number.isSafeInteger(pageCount) || pageCount < 0 ||
-      body.data.some((entry) => typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug))) {
+      body.data.some((entry) => typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(entry.slug))) {
       fail(`invalid paginated slug response for ${endpoint}`);
+    }
+    for (const { slug } of body.data) {
+      const key = slug.toLowerCase();
+      if (slugs.has(key)) fail(`duplicate slug in ${endpoint}: ${slug}`);
+      slugs.add(key);
     }
     entries.push(...body.data);
     if (page >= pageCount) return entries;

@@ -65,7 +65,14 @@ async function verify(app) {
   assert.equal(await app.db.query(uid).count(), 17);
 
   const targets = audit.selected.map(({ target }) => target);
+  // A change to a target between dry-run and apply invalidates the approved plan.
+  const stale = await execute(app, options('dry-run', targets));
+  const drifted = audit.selected.find((entry) => entry.slug === legacySlugs[1]);
+  await app.db.query(uid).update({ where: { id: drifted.id }, data: { updatedAt: new Date(Date.now() + 1000) } });
+  await assert.rejects(execute(app, options('apply', targets, stale.plan)), /plan changed/);
+  assert.equal(await app.db.query(uid).count(), 17);
   const plan = await execute(app, options('dry-run', targets));
+  assert.notEqual(plan.plan, stale.plan);
   assert.equal(await app.db.query(uid).count(), 17);
   await assert.rejects(execute(app, options('apply', targets, '0'.repeat(64))), /plan changed/);
   const repaired = await execute(app, options('apply', targets, plan.plan));

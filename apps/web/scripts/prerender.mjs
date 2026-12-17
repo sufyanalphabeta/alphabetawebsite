@@ -158,8 +158,10 @@ const routes = [
 const sitemapProducts = [];
 const sitemapSkipped = [];
 const excludedPaths = new Set();
-const excludeSlugs = new Set((process.env.SITEMAP_EXCLUDE_SLUGS ?? "").split(",").map((v) => v.trim()).filter(Boolean));
-const TEST_SLUG = /(^|-)(test|testing|demo|sample|dummy|tmp|temp|draft|copy)(-|$)/;
+// Slugs keep their original case in URLs (e.g. ALrakiza); exclusions and the
+// test/demo filter compare case-insensitively so no variant slips through.
+const excludeSlugs = new Set((process.env.SITEMAP_EXCLUDE_SLUGS ?? "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean));
+const TEST_SLUG = /(^|-)(test|testing|demo|sample|dummy|tmp|temp|draft|copy)(-|$)/i;
 const pages = [];
 const report = [];
 for (const { route, expect, product } of routes) {
@@ -185,7 +187,7 @@ for (const { route, expect, product } of routes) {
     const canonical = result.seo.canonical;
     const reason = result.seo.noIndex ? "SEO no_index"
       : !hasOwnCanonical(canonical, route) ? `canonical points to ${canonical}`
-      : excludeSlugs.has(product.slug) ? "SITEMAP_EXCLUDE_SLUGS"
+      : excludeSlugs.has(product.slug.toLowerCase()) ? "SITEMAP_EXCLUDE_SLUGS"
       : TEST_SLUG.test(product.slug) ? "test/demo slug" : null;
     if (reason) sitemapSkipped.push({ slug: product.slug, reason });
     else sitemapProducts.push({ route, lastmod: /^\d{4}-\d{2}-\d{2}/.test(product.updatedAt ?? "") ? product.updatedAt.slice(0, 10) : null });

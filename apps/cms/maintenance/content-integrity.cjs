@@ -287,9 +287,14 @@ function parse(args) {
 
 async function main() {
   const options = parse(process.argv.slice(2));
+  // Strapi logs to stdout. Route everything to stderr so stdout carries only
+  // the JSON report, which operators save to a file and parse.
+  const writeReport = process.stdout.write.bind(process.stdout);
+  process.stdout.write = process.stderr.write.bind(process.stderr);
   const app = await openStrapi();
   try {
-    console.log(JSON.stringify(await execute(app, options), null, 2));
+    const report = await execute(app, options);
+    writeReport(`${JSON.stringify(report, null, 2)}\n`);
   } finally {
     await app.destroy();
   }

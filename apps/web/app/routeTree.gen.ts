@@ -20,7 +20,6 @@ import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as IndustriesRouteImport } from './routes/industries'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DownloadsRouteImport } from './routes/downloads'
-import { Route as DesignLabRouteImport } from './routes/design-lab'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CommerceRouteImport } from './routes/commerce'
 import { Route as ClientsRouteImport } from './routes/clients'
@@ -85,11 +84,6 @@ const DownloadsRoute = DownloadsRouteImport.update({
   path: '/downloads',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesignLabRoute = DesignLabRouteImport.update({
-  id: '/design-lab',
-  path: '/design-lab',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -137,7 +131,6 @@ export interface FileRoutesByFullPath {
   '/clients': typeof ClientsRoute
   '/commerce': typeof CommerceRoute
   '/contact': typeof ContactRoute
-  '/design-lab': typeof DesignLabRoute
   '/downloads': typeof DownloadsRoute
   '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
@@ -159,7 +152,6 @@ export interface FileRoutesByTo {
   '/clients': typeof ClientsRoute
   '/commerce': typeof CommerceRoute
   '/contact': typeof ContactRoute
-  '/design-lab': typeof DesignLabRoute
   '/downloads': typeof DownloadsRoute
   '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
@@ -182,7 +174,6 @@ export interface FileRoutesById {
   '/clients': typeof ClientsRoute
   '/commerce': typeof CommerceRoute
   '/contact': typeof ContactRoute
-  '/design-lab': typeof DesignLabRoute
   '/downloads': typeof DownloadsRoute
   '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
@@ -206,7 +197,6 @@ export interface FileRouteTypes {
     | '/clients'
     | '/commerce'
     | '/contact'
-    | '/design-lab'
     | '/downloads'
     | '/faq'
     | '/industries'
@@ -228,7 +218,6 @@ export interface FileRouteTypes {
     | '/clients'
     | '/commerce'
     | '/contact'
-    | '/design-lab'
     | '/downloads'
     | '/faq'
     | '/industries'
@@ -250,7 +239,6 @@ export interface FileRouteTypes {
     | '/clients'
     | '/commerce'
     | '/contact'
-    | '/design-lab'
     | '/downloads'
     | '/faq'
     | '/industries'
@@ -273,7 +261,6 @@ export interface RootRouteChildren {
   ClientsRoute: typeof ClientsRoute
   CommerceRoute: typeof CommerceRoute
   ContactRoute: typeof ContactRoute
-  DesignLabRoute: typeof DesignLabRoute
   DownloadsRoute: typeof DownloadsRoute
   FaqRoute: typeof FaqRoute
   IndustriesRoute: typeof IndustriesRoute
@@ -369,13 +356,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/design-lab': {
-      id: '/design-lab'
-      path: '/design-lab'
-      fullPath: '/design-lab'
-      preLoaderRoute: typeof DesignLabRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -441,7 +421,6 @@ const rootRouteChildren: RootRouteChildren = {
   ClientsRoute: ClientsRoute,
   CommerceRoute: CommerceRoute,
   ContactRoute: ContactRoute,
-  DesignLabRoute: DesignLabRoute,
   DownloadsRoute: DownloadsRoute,
   FaqRoute: FaqRoute,
   IndustriesRoute: IndustriesRoute,

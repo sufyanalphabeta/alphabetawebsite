@@ -105,7 +105,7 @@ function FaqPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <EmptyState message="لا توجد أسئلة مطابقة" />
+          <EmptyState message={items.length === 0 ? "لم تُنشر أسئلة بعد." : "لا توجد أسئلة مطابقة"} />
         ) : (
           <>
             {categories.map((cat) => {

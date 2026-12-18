@@ -150,7 +150,7 @@ function SoftwarePage() {
         )}
 
         {filtered.length === 0 ? (
-          <EmptyState message={failed ? "تعذّر تحميل دليل الأنظمة. أعد تحميل الصفحة للمحاولة مرة أخرى." : "لا توجد أنظمة مطابقة"} />
+          <EmptyState message={failed ? "تعذّر تحميل دليل الأنظمة. أعد تحميل الصفحة للمحاولة مرة أخرى." : products.length === 0 ? "لم تُنشر أنظمة بعد." : "لا توجد أنظمة مطابقة"} />
         ) : (
           <div className="ab-software-product-grid">
             {filtered.map((p) => <ProductCard key={p.id} product={p} />)}

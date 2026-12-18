@@ -68,6 +68,7 @@ async function fetchJson(url, attempts = 3) {
 
 async function readSlugs(endpoint, query) {
   const entries = [];
+  const slugs = new Set();
   for (let page = 1; ; page++) {
     const url = `${buildCms}/api/${endpoint}?fields[0]=slug&${query}`
       + `&sort[0]=slug:asc&pagination[page]=${page}&pagination[pageSize]=100`;
@@ -79,8 +80,13 @@ async function readSlugs(endpoint, query) {
     }
     const pageCount = body?.meta?.pagination?.pageCount;
     if (!Array.isArray(body?.data) || !Number.isSafeInteger(pageCount) || pageCount < 0 ||
-      body.data.some((entry) => typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug))) {
+      body.data.some((entry) => typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(entry.slug))) {
       fail(`invalid paginated slug response for ${endpoint}`);
+    }
+    for (const { slug } of body.data) {
+      const key = slug.toLowerCase();
+      if (slugs.has(key)) fail(`duplicate slug in ${endpoint}: ${slug}`);
+      slugs.add(key);
     }
     entries.push(...body.data);
     if (page >= pageCount) return entries;
@@ -152,8 +158,10 @@ const routes = [
 const sitemapProducts = [];
 const sitemapSkipped = [];
 const excludedPaths = new Set();
-const excludeSlugs = new Set((process.env.SITEMAP_EXCLUDE_SLUGS ?? "").split(",").map((v) => v.trim()).filter(Boolean));
-const TEST_SLUG = /(^|-)(test|testing|demo|sample|dummy|tmp|temp|draft|copy)(-|$)/;
+// Slugs keep their original case in URLs (e.g. ALrakiza); exclusions and the
+// test/demo filter compare case-insensitively so no variant slips through.
+const excludeSlugs = new Set((process.env.SITEMAP_EXCLUDE_SLUGS ?? "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean));
+const TEST_SLUG = /(^|-)(test|testing|demo|sample|dummy|tmp|temp|draft|copy)(-|$)/i;
 const pages = [];
 const report = [];
 for (const { route, expect, product } of routes) {
@@ -179,7 +187,7 @@ for (const { route, expect, product } of routes) {
     const canonical = result.seo.canonical;
     const reason = result.seo.noIndex ? "SEO no_index"
       : !hasOwnCanonical(canonical, route) ? `canonical points to ${canonical}`
-      : excludeSlugs.has(product.slug) ? "SITEMAP_EXCLUDE_SLUGS"
+      : excludeSlugs.has(product.slug.toLowerCase()) ? "SITEMAP_EXCLUDE_SLUGS"
       : TEST_SLUG.test(product.slug) ? "test/demo slug" : null;
     if (reason) sitemapSkipped.push({ slug: product.slug, reason });
     else sitemapProducts.push({ route, lastmod: /^\d{4}-\d{2}-\d{2}/.test(product.updatedAt ?? "") ? product.updatedAt.slice(0, 10) : null });

@@ -130,7 +130,7 @@ function HomePage() {
           <div className="d06-home-hero-copy">
             <h1 className="d06-hero-title">{home?.hero?.heading_ar || setting?.tagline_ar || setting?.site_name_ar || "ألفا بيتا"}</h1>
             {home?.hero?.subheading_ar && <p className="d06-home-hero-lead">{home.hero.subheading_ar}</p>}
-            <EditorialHeroMedia hero={home?.hero} />
+            <EditorialHeroMedia hero={home?.hero} priority />
             <div className="d06-home-hero-actions">
               <LinkButton to="/contact" variant="primary" size="lg" className="d06-primary-action d06-home-contact">تواصل مع فريقنا <ArrowLeft size={17} aria-hidden="true" /></LinkButton>
               <Link to="/software" className="d06-home-software">استعرض الأنظمة <ArrowLeft size={16} aria-hidden="true" /></Link>
@@ -146,7 +146,7 @@ function HomePage() {
               alt=""
               width="600"
               height="623"
-              fetchPriority="high"
+              fetchPriority={home?.hero?.image?.url ? "low" : "high"}
             />
           </div>
         </Container>

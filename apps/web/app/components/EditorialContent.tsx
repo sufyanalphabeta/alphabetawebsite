@@ -9,11 +9,11 @@ export function EditorialAnchor({ link, className }: { link: EditorialLink; clas
   return <a href={href} className={className} target={link.open_new_tab ? "_blank" : undefined} rel={link.open_new_tab ? "noopener noreferrer" : undefined}>{link.label_ar}</a>;
 }
 
-export function EditorialHeroMedia({ hero }: { hero?: EditorialHero | null }) {
+export function EditorialHeroMedia({ hero, priority = false }: { hero?: EditorialHero | null; priority?: boolean }) {
   if (!hero) return null;
   const video = editorialHref(hero.video_url);
   return <>
-    {hero.image?.url && <img className="my-5 max-h-72 max-w-full rounded-xl object-contain" {...responsiveMedia(hero.image, "(max-width: 640px) 92vw, 640px")} alt={hero.image.alternativeText ?? ""} />}
+    {hero.image?.url && <img className="my-5 max-h-72 max-w-full rounded-xl object-contain" {...responsiveMedia(hero.image, "(max-width: 640px) 92vw, 640px")} fetchPriority={priority ? "high" : undefined} alt={hero.image.alternativeText ?? ""} />}
     <div className="flex flex-wrap gap-4">
       <EditorialAnchor link={{ label_ar: hero.cta_primary_label_ar, url: hero.cta_primary_url }} className="ab-button ab-button-primary" />
       <EditorialAnchor link={{ label_ar: hero.cta_secondary_label_ar, url: hero.cta_secondary_url }} className="d06-text-link" />

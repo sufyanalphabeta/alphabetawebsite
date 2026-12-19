@@ -368,8 +368,7 @@ function ProductDetailPage() {
               <figure className="ab-product-art">
                 <div className="ab-product-art-grid" aria-hidden="true" />
                 <img
-                  {...(productImage ? responsiveMedia(productImage, "(max-width: 768px) 92vw, 560px") : {})}
-                  sizes={!hasProductImage ? "(min-width: 1024px) 25rem, 90vw" : undefined}
+                  {...(productImage ? responsiveMedia(productImage, "min(calc(100vw - 4rem), 25rem)") : {})}
                   alt={productImage?.alternativeText ?? product.name_ar}
                   width={productImage?.width}
                   height={productImage?.height}

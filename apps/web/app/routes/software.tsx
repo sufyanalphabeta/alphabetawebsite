@@ -28,13 +28,13 @@ export const Route = createFileRoute("/software")({
   component: SoftwarePage,
 });
 
-function ProductCard({ product }: { product: SoftwareProduct }) {
+function ProductCard({ product, priority }: { product: SoftwareProduct; priority: boolean }) {
   const image = product.main_image;
 
   return (
     <Link to="/software/$slug" params={{ slug: product.slug }} className="ab-software-card-link group">
       <Card className={cx("ab-software-card", product.is_featured && "is-featured")}>
-        {image?.url && <div className="ab-software-card-art"><img {...responsiveMedia(image, "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px")} alt={image.alternativeText ?? ""} loading="lazy" /></div>}
+        {image?.url && <div className="ab-software-card-art"><img {...responsiveMedia(image, "12.5rem")} alt={image.alternativeText ?? ""} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} /></div>}
         <div className="ab-software-card-content">
           <div className="flex items-start gap-3">
             <span className="ab-software-logo">
@@ -91,7 +91,7 @@ function SoftwarePage() {
         <Container className="ab-software-hero-content">
           <div className="ab-software-hero-copy">
             <p className="ab-page-eyebrow">SOFTWARE PORTFOLIO</p>
-            <h1 className="ab-software-hero-title">{page?.hero?.heading_ar || page?.title || "البرمجيات"}</h1><EditorialHeroMedia hero={page?.hero} />
+            <h1 className="ab-software-hero-title">{page?.hero?.heading_ar || page?.title || "البرمجيات"}</h1><EditorialHeroMedia hero={page?.hero} priority />
             {page?.hero?.subheading_ar && <p className="ab-page-lead">{page.hero.subheading_ar}</p>}
             <div className="ab-software-hero-actions">
               <Link to="/contact" className="ab-button ab-button-primary">تواصل مع فريقنا</Link>
@@ -154,7 +154,7 @@ function SoftwarePage() {
           <EmptyState message={failed ? "تعذّر تحميل دليل الأنظمة. أعد تحميل الصفحة للمحاولة مرة أخرى." : products.length === 0 ? "لم تُنشر أنظمة بعد." : "لا توجد أنظمة مطابقة"} />
         ) : (
           <div className="ab-software-product-grid">
-            {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+            {filtered.map((p, index) => <ProductCard key={p.id} product={p} priority={index === 0 && !page?.hero?.image?.url} />)}
           </div>
         )}
 

@@ -52,7 +52,15 @@ RUN --mount=type=bind,from=previous,source=/usr/share/nginx,target=/prev \
     printf '%s\n' 'export const chunk = true' > "assets/lazy-$VARIANT.js" && \
     printf '<!doctype html><link rel="stylesheet" href="/assets/site-%s.css"><script type="module" src="/assets/site-%s.js"></script><h1>Fixture</h1>' "$VARIANT" "$VARIANT" > index.html && \
     if [ "$VARIANT" != invalid ]; then printf '<div data-prerendered><h1>Fixture</h1></div>' > software.html && cp software.html software/fixture.html; fi && \
-    printf '<urlset><url><loc>https://example.invalid/software/fixture</loc></url></urlset>' > sitemap.xml && \
+    { printf '<urlset><url><loc>https://example.invalid/software</loc></url>'; \
+      if [ "$VARIANT" != empty ]; then printf '<url><loc>https://example.invalid/software/fixture</loc></url>'; fi; \
+      if [ "$VARIANT" != invalid-sitemap ]; then printf '</urlset>'; fi; } > sitemap.xml && \
+    case "$VARIANT" in \
+      empty) rm software/fixture.html && rmdir software ;; \
+      missing-page) rm software/fixture.html ;; \
+      missing-js) rm assets/site-missing-js.js ;; \
+      missing-css) rm assets/site-missing-css.css ;; \
+    esac && \
     if [ "$VARIANT" = broken ]; then touch broken-start; fi
 EOF
 cat > "$TEST/proxy.conf" <<'EOF'
@@ -148,7 +156,14 @@ wait_site() {
 assert_site() {
   wait_site
   "$AB_CURL" -fsS "$BASE/assets/lazy-a.js" >/dev/null
-  "$AB_CURL" -fsS "$BASE/sitemap.xml" | grep -q '/software/fixture'
+  local sitemap
+  sitemap=$("$AB_CURL" -fsS "$BASE/sitemap.xml") || return 1
+  if [ "${1:-populated}" = empty ]; then
+    [[ "$sitemap" != *'/software/fixture'* ]] || return 1
+    [ "$("$AB_CURL" -sS -o /dev/null -w '%{http_code}' "$BASE/software/fixture")" = 404 ] || return 1
+  else
+    [[ "$sitemap" == *'/software/fixture'* ]] || return 1
+  fi
   "$REAL" inspect "$FOREIGN" >/dev/null
 }
 compose_fixture a
@@ -176,7 +191,7 @@ run_case() {
     tail -20 "$TEST/$name.log"
     expected_failure=1
   fi
-  if ! assert_site; then printf 'FAIL %s serving checks\n' "$name"; expected_failure=1; fi
+  if ! assert_site "$variant"; then printf 'FAIL %s serving checks\n' "$name"; expected_failure=1; fi
   case "$expected" in
     31|137|143)
       local journal hold
@@ -189,7 +204,7 @@ run_case() {
       fi ;;
   esac
   if [ "$expected" -eq 0 ] || [ "$name" = remove-hold ]; then
-    [ "$(image_id)" != "$GOOD" ] && "$AB_CURL" -fsS "$BASE/assets/lazy-b.js" >/dev/null || expected_failure=1
+    [ "$(image_id)" != "$GOOD" ] && "$AB_CURL" -fsS "$BASE/assets/lazy-$variant.js" >/dev/null || expected_failure=1
     if [ "$name" = asset-cleanup ]; then
       compose_fixture c
       controller normal >> "$TEST/$name.log" 2>&1
@@ -221,6 +236,11 @@ while read -r -u 7 name variant endpoint expected signal; do
   if [ "$#" -eq 0 ] || [[ " $* " == *" $name "* ]]; then run_case "$name" "$variant" "$endpoint" "$expected" "$signal"; fi
 done 7<<'EOF'
 normal b software 0
+empty-catalog empty software 0
+missing-product missing-page software 20
+invalid-sitemap invalid-sitemap software 20
+missing-js missing-js software 20
+missing-css missing-css software 20
 asset-cleanup b software 0
 cms-unavailable unavailable software 10
 cms-unavailable-internal b software 10

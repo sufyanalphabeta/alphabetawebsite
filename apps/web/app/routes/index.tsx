@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Building2, Factory, HeartPulse, Landmark, Layers3, Store, Utensils } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
+import { responsiveMedia } from "~/lib/responsive-media";
 import { useSeo } from "~/lib/seo";
 import { Container, LinkButton, Reveal, cx } from "~/components/ui";
 import type { FaqItem, Industry, Service, SoftwareProduct, StrapiImage } from "~/lib/types";
@@ -53,8 +54,8 @@ function ProductVisual({ product, priority = false }: { product: HomeProduct; pr
   if (image && imageSrc && !mediaFailed) {
     return (
       <div className="d06-product-visual">
-        <img src={imageSrc} alt={image.alternativeText || `واجهة ${product.name_ar}`}
-          width={image.width} height={image.height} loading={priority ? "eager" : "lazy"}
+        <img {...responsiveMedia(image, "(max-width: 640px) 92vw, 600px")} alt={image.alternativeText || `واجهة ${product.name_ar}`}
+          loading={priority ? "eager" : "lazy"}
           onError={() => setMediaFailed(true)} />
       </div>
     );
@@ -129,7 +130,7 @@ function HomePage() {
           <div className="d06-home-hero-copy">
             <h1 className="d06-hero-title">{home?.hero?.heading_ar || setting?.tagline_ar || setting?.site_name_ar || "ألفا بيتا"}</h1>
             {home?.hero?.subheading_ar && <p className="d06-home-hero-lead">{home.hero.subheading_ar}</p>}
-            <EditorialHeroMedia hero={home?.hero} />
+            <EditorialHeroMedia hero={home?.hero} priority />
             <div className="d06-home-hero-actions">
               <LinkButton to="/contact" variant="primary" size="lg" className="d06-primary-action d06-home-contact">تواصل مع فريقنا <ArrowLeft size={17} aria-hidden="true" /></LinkButton>
               <Link to="/software" className="d06-home-software">استعرض الأنظمة <ArrowLeft size={16} aria-hidden="true" /></Link>
@@ -145,7 +146,7 @@ function HomePage() {
               alt=""
               width="600"
               height="623"
-              fetchPriority="high"
+              fetchPriority={home?.hero?.image?.url ? "low" : "high"}
             />
           </div>
         </Container>

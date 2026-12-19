@@ -1,12 +1,12 @@
 // Build-time renderer for pre-rendered pages (see scripts/prerender.mjs).
 // Bundled with `vite build --ssr` into dist-ssr/, which is used only during the
 // build and never shipped to the web server.
-import { StrictMode } from "react";
+import { RouterApp } from "./RouterApp";
 import { renderToString } from "react-dom/server";
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { createMemoryHistory } from "@tanstack/react-router";
 import { createRouter } from "./router";
 import { takeSsrSeo, type SeoOptions } from "./lib/seo";
-import { takePrerenderFetches, type PrerenderFetch } from "./lib/strapi";
+import { takePrerenderFetches, takeRenderCmsReads, type PrerenderFetch } from "./lib/strapi";
 
 export interface PrerenderResult {
   url: string;
@@ -16,10 +16,12 @@ export interface PrerenderResult {
   html: string;
   seo: SeoOptions | null;
   fetches: PrerenderFetch[];
+  cmsReads: [string, unknown][];
 }
 
 export async function render(url: string): Promise<PrerenderResult> {
   takePrerenderFetches();
+  takeRenderCmsReads();
   takeSsrSeo();
   // isServer: false → identical element tree to the browser (React.Suspense
   // boundaries, no server-only branches), which is what hydrateRoot expects.
@@ -32,11 +34,7 @@ export async function render(url: string): Promise<PrerenderResult> {
   const status: PrerenderResult["status"] = failed ? "error" : missing ? "not-found" : "ok";
 
   // The same element tree as app/main.tsx, so the browser can hydrate in place.
-  const html = renderToString(
-    <StrictMode>
-      <RouterProvider router={router} />
-    </StrictMode>,
-  );
+  const html = renderToString(<RouterApp router={router} />);
 
   return {
     url,
@@ -45,5 +43,6 @@ export async function render(url: string): Promise<PrerenderResult> {
     html,
     seo: takeSsrSeo(),
     fetches: takePrerenderFetches(),
+    cmsReads: takeRenderCmsReads(),
   };
 }

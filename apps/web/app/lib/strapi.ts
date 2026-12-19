@@ -16,6 +16,23 @@ const apiBaseUrl = (serverCmsUrl || BASE_URL).replace(/\/$/, "");
 // See apps/cms/src/bootstrap/permissions.ts for the full public-read permission list.
 const pendingReads = new Map<string, Promise<unknown>>();
 const lastGood = new Map<string, { value: unknown; storedAt: number }>();
+const buildReads = new Map<string, Promise<unknown>>();
+const renderReads = new Map<string, unknown>();
+let hydrationReads: Map<string, unknown> | undefined;
+
+export function beginCmsHydration(entries: [string, unknown][]) {
+  hydrationReads = new Map(entries);
+}
+
+export function endCmsHydration() {
+  hydrationReads = undefined;
+}
+
+export function takeRenderCmsReads(): [string, unknown][] {
+  const entries = [...renderReads.entries()];
+  renderReads.clear();
+  return entries;
+}
 
 async function fetchStrapi<T>(
   endpoint: string,
@@ -29,18 +46,28 @@ async function fetchStrapi<T>(
     }
   }
 
-  if (import.meta.env.SSR) return readStrapi<T>(url, collection);
+  const requestKey = url.pathname + url.search;
+  if (import.meta.env.SSR) {
+    let pending = buildReads.get(requestKey);
+    if (!pending) {
+      pending = readStrapi<T>(url, collection);
+      buildReads.set(requestKey, pending);
+    }
+    const value = await pending as T;
+    renderReads.set(requestKey, value);
+    return value;
+  }
 
   const key = url.toString();
+  if (hydrationReads?.has(requestKey)) {
+    const value = hydrationReads.get(requestKey) as T;
+    rememberRead(key, value);
+    return value;
+  }
   const existing = pendingReads.get(key);
   if (existing) return existing as Promise<T>;
   const request = readStrapi<T>(url, collection).then((value) => {
-    lastGood.delete(key);
-    lastGood.set(key, { value, storedAt: Date.now() });
-    if (lastGood.size > 128) {
-      const oldest = lastGood.keys().next().value;
-      if (oldest) lastGood.delete(oldest);
-    }
+    rememberRead(key, value);
     return value;
   }).catch((error: unknown) => {
     const previous = lastGood.get(key);
@@ -54,6 +81,15 @@ async function fetchStrapi<T>(
   });
   pendingReads.set(key, request);
   return request;
+}
+
+function rememberRead(key: string, value: unknown) {
+  lastGood.delete(key);
+  lastGood.set(key, { value, storedAt: Date.now() });
+  if (lastGood.size > 128) {
+    const oldest = lastGood.keys().next().value;
+    if (oldest) lastGood.delete(oldest);
+  }
 }
 
 class CmsStatusError extends Error {

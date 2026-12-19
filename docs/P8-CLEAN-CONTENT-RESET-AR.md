@@ -103,12 +103,12 @@ mkdir -m 700 -- "$BACKUP_DIR"
   echo 'RESTORE_NET=p8c-restore-net'
   echo 'CMS_CID=$("${DC[@]}" ps -q cms)'
   echo 'test "$CMS_DATABASE" != p8c_restore || return 1'
-  echo 'test "$(docker inspect -f "{{.Image}}" "$CMS_CID")" = "$CMS_IMAGE_ID" || { echo "cms image changed" >&2; return 1; }'
+  echo 'assert_original_cms() { test -n "$CMS_CID" && test "$(docker inspect -f "{{.Image}}" "$CMS_CID")" = "$CMS_IMAGE_ID" || { echo "original cms image changed" >&2; return 1; }; }'
   echo 'MAINT=(docker run --rm --pull never --network "container:$CMS_CID" --env-file "$BACKUP_DIR/maint.env" -v "$PWD/apps/cms/maintenance:/maintenance:ro" --entrypoint node "$CMS_IMAGE_ID" /maintenance/content-reset.cjs)'
   echo 'RMAINT=(docker run --rm --pull never --network "$RESTORE_NET" --env-file "$BACKUP_DIR/restore-cms.env" -v "$PWD/apps/cms/maintenance:/maintenance:ro" --entrypoint node "$CMS_IMAGE_ID" /maintenance/content-reset.cjs)'
 } > "$HOME/.p8c-session.sh"
 chmod 600 "$HOME/.p8c-session.sh"
-docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$CMS_CID" | grep -Ev '^(SMTP_|EMAIL_)' | grep . > "$BACKUP_DIR/maint.env"
+docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$CMS_CID" | awk 'NF && !/^(SMTP_|EMAIL_)/' > "$BACKUP_DIR/maint.env"
 git rev-parse HEAD > "$BACKUP_DIR/source.txt"
 sha256sum apps/cms/maintenance/*.cjs > "$BACKUP_DIR/tool.sha256"
 docker inspect -f '{{.Image}}' "$("${DC[@]}" ps -q web)" > "$BACKUP_DIR/web-before.txt"
@@ -126,6 +126,7 @@ echo "P8C block 1 OK: $BACKUP_DIR"
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 "${MAINT[@]}" export --database "$CMS_DATABASE" > "$BACKUP_DIR/content-export.json"
 "${MAINT[@]}" audit --database "$CMS_DATABASE" > "$BACKUP_DIR/prod-audit-at-backup.json"
 (cd "$BACKUP_DIR" && sha256sum postgres.dump strapi-uploads.tar.gz web-image.tar content-export.json prod-audit-at-backup.json > sha256.txt)
@@ -143,8 +144,9 @@ echo "P8C block 1b OK"
 (
 set -Eeuo pipefail
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 (cd "$BACKUP_DIR" && sha256sum -c sha256.txt)
-"${DC[@]}" exec -T db pg_restore -l < "$BACKUP_DIR/postgres.dump" | grep -q 'TABLE DATA public software_products'
+"${DC[@]}" exec -T db pg_restore -l < "$BACKUP_DIR/postgres.dump" | awk '/TABLE DATA public software_products/ { found=1 } END { exit !found }'
 tar -tzf "$BACKUP_DIR/strapi-uploads.tar.gz" > /dev/null
 node -e '
 const r = JSON.parse(require("fs").readFileSync(0));
@@ -167,27 +169,38 @@ echo "P8C block 2 OK"
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 test -z "$(docker ps -aq --filter name=p8c-restore-)"
 if docker network inspect "$RESTORE_NET" > /dev/null 2>&1; then echo "network $RESTORE_NET exists" >&2; exit 1; fi
-rnd() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
+rnd() { openssl rand -hex 24; }
 DB_PASS=$(rnd)
 printf 'POSTGRES_USER=restore\nPOSTGRES_DB=p8c_restore\nPOSTGRES_PASSWORD=%s\n' "$DB_PASS" > "$BACKUP_DIR/restore-db.env"
 {
   printf 'DATABASE_HOST=p8c-restore-db\nDATABASE_PORT=5432\nDATABASE_NAME=p8c_restore\nDATABASE_USERNAME=restore\nDATABASE_PASSWORD=%s\n' "$DB_PASS"
-  printf 'APP_KEYS=%s,%s\nADMIN_JWT_SECRET=%s\nAPI_TOKEN_SALT=%s\nJWT_SECRET=%s\nTRANSFER_TOKEN_SALT=%s\n' "$(rnd)" "$(rnd)" "$(rnd)" "$(rnd)" "$(rnd)" "$(rnd)"
+  app_key_one=$(rnd)
+  app_key_two=$(rnd)
+  printf 'APP_KEYS=%s,%s\n' "$app_key_one" "$app_key_two"
+  for var in ADMIN_JWT_SECRET API_TOKEN_SALT JWT_SECRET TRANSFER_TOKEN_SALT; do
+    value=$(rnd)
+    printf '%s=%s\n' "$var" "$value"
+  done
   printf 'SMTP_HOST=127.0.0.1\nSMTP_PORT=9\nSMTP_USER=\nSMTP_PASS=\nPUBLIC_URL=http://127.0.0.1:1337\nCORS_ORIGINS=http://127.0.0.1\n'
 } > "$BACKUP_DIR/restore-cms.env"
-docker network create --internal "$RESTORE_NET"
-docker run -d --pull never --name p8c-restore-db --network "$RESTORE_NET" --env-file "$BACKUP_DIR/restore-db.env" postgres:16-alpine
-until docker exec p8c-restore-db pg_isready -h 127.0.0.1 -U restore -d p8c_restore > /dev/null; do sleep 2; done
+docker network create --internal --label "ly.alphabeta.restore=$BACKUP_DIR" "$RESTORE_NET"
+docker run -d --pull never --name p8c-restore-db --label "ly.alphabeta.restore=$BACKUP_DIR" --network "$RESTORE_NET" --env-file "$BACKUP_DIR/restore-db.env" postgres:16-alpine
+for attempt in {1..45}; do
+  if timeout 5 docker exec p8c-restore-db pg_isready -h 127.0.0.1 -U restore -d p8c_restore >/dev/null; then break; fi
+  sleep 2
+done
+test "$(timeout 5 docker exec p8c-restore-db psql -At -U restore -d p8c_restore -c 'SELECT current_database()')" = p8c_restore
 docker exec -i p8c-restore-db sh -ec 'exec pg_restore --exit-on-error --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$BACKUP_DIR/postgres.dump"
 docker exec p8c-restore-db sh -ec 'exec psql -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "UPDATE strapi_webhooks SET enabled = false"'
 test "$(docker exec p8c-restore-db sh -ec 'exec psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM strapi_webhooks WHERE enabled"')" = 0
 mkdir -m 700 -- "$BACKUP_DIR/restore-uploads"
 tar -xzf "$BACKUP_DIR/strapi-uploads.tar.gz" -C "$BACKUP_DIR/restore-uploads"
-docker run -d --pull never --name p8c-restore-cms --network "$RESTORE_NET" --env-file "$BACKUP_DIR/restore-cms.env" -v "$BACKUP_DIR/restore-uploads:/app/apps/cms/public/uploads" "$CMS_IMAGE_ID"
-health='fetch("http://127.0.0.1:1337/_health").then(r=>process.exit(r.status===204?0:1),()=>process.exit(1))'
-for i in $(seq 1 60); do docker exec p8c-restore-cms node -e "$health" && break; sleep 3; done
+docker run -d --pull never --name p8c-restore-cms --label "ly.alphabeta.restore=$BACKUP_DIR" --network "$RESTORE_NET" --env-file "$BACKUP_DIR/restore-cms.env" -v "$BACKUP_DIR/restore-uploads:/app/apps/cms/public/uploads" "$CMS_IMAGE_ID"
+health='fetch("http://127.0.0.1:1337/_health",{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.status===204?0:1),()=>process.exit(1))'
+for attempt in {1..45}; do timeout 5 docker exec p8c-restore-cms node -e "$health" && break; sleep 2; done
 docker exec p8c-restore-cms node -e "$health"
 docker exec p8c-restore-cms node -e 'fetch("https://example.com",{signal:AbortSignal.timeout(5000)}).then(()=>process.exit(1),()=>process.exit(0))'
 docker exec p8c-restore-cms node -e 'require("dns").lookup("db",(e)=>process.exit(e?0:1))'
@@ -206,9 +219,12 @@ echo "P8C block 3 OK"
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 "${RMAINT[@]}" audit --database p8c_restore > "$BACKUP_DIR/restore-audit.json"
 base='const r = JSON.parse(require("fs").readFileSync(0)); console.log(JSON.stringify([r.scope, r.types.map((t) => [t.uid, t.list]), r.blockers.map((b) => [b.kind, b.uid, b.documentId, b.field, b.url]), r.protected["api::site-setting.site-setting"], r.protected["admin::user"], r.protected["plugin::upload.file"], r.editorialReview]))'
-diff <(node -e "$base" < "$BACKUP_DIR/prod-audit-at-backup.json") <(node -e "$base" < "$BACKUP_DIR/restore-audit.json")
+node -e "$base" < "$BACKUP_DIR/prod-audit-at-backup.json" > "$BACKUP_DIR/production-comparison.json"
+node -e "$base" < "$BACKUP_DIR/restore-audit.json" > "$BACKUP_DIR/restore-comparison.json"
+diff -q "$BACKUP_DIR/production-comparison.json" "$BACKUP_DIR/restore-comparison.json"
 node -e '
 const r = JSON.parse(require("fs").readFileSync(0));
 console.log("totals:", JSON.stringify(r.totals));
@@ -256,6 +272,7 @@ echo "P8C block 4 OK"
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 "${RMAINT[@]}" dry-run --database p8c_restore > "$BACKUP_DIR/restore-dry-run.json"
 PLAN=$(node -p 'JSON.parse(require("fs").readFileSync(0)).plan' < "$BACKUP_DIR/restore-dry-run.json")
 "${RMAINT[@]}" apply --database p8c_restore --expect "$PLAN" > "$BACKUP_DIR/restore-apply.json"
@@ -272,6 +289,7 @@ echo "P8C block 6 OK"
 (
 set -Eeuo pipefail
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 node -e '
 const r = JSON.parse(require("fs").readFileSync(0));
 const same = JSON.stringify(r.protected) === JSON.stringify(r.protectedAfter);
@@ -303,6 +321,7 @@ docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' p8c
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 "${MAINT[@]}" dry-run --database "$CMS_DATABASE" > "$BACKUP_DIR/dry-run.json"
 pick='const r = JSON.parse(require("fs").readFileSync(0)); console.log(JSON.stringify([r.scope, r.types.map((t) => [t.uid, t.list]), r.blockers]))'
 diff <(node -e "$pick" < "$BACKUP_DIR/restore-audit.json") <(node -e "$pick" < "$BACKUP_DIR/dry-run.json")
@@ -323,6 +342,7 @@ echo "P8C block 8 OK"
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 APPROVED_PLAN='الصق هنا القيمة من موافقة المالك'
 APPROVED_BY='اسم المالك'
 test "$APPROVED_PLAN" = "$(cat "$BACKUP_DIR/plan.txt")"
@@ -338,6 +358,7 @@ echo "P8C block 9 OK"
 set -Eeuo pipefail
 umask 077
 source "$HOME/.p8c-session.sh"
+assert_original_cms
 test "$(head -n 1 "$BACKUP_DIR/approval.txt")" = "$(cat "$BACKUP_DIR/plan.txt")"
 test "$("${DC[@]}" exec -T db sh -ec 'exec psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM strapi_webhooks WHERE enabled"')" = 0
 "${MAINT[@]}" apply --database "$CMS_DATABASE" --expect "$(cat "$BACKUP_DIR/plan.txt")" > "$BACKUP_DIR/apply.json"
@@ -382,29 +403,34 @@ set -Eeuo pipefail
 source "$HOME/.p8c-session.sh"
 SITE=https://alphabeta.com.ly
 for path in / /software /services /industries /about /partners /clients /contact /faq /downloads /support; do
-  test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE$path")" = 200 || { echo "not 200: $path" >&2; exit 1; }
+  test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$SITE$path")" = 200 || { echo "not 200: $path" >&2; exit 1; }
 done
 node -e '
 const r = JSON.parse(require("fs").readFileSync(0));
 for (const slug of new Set(r.documents["api::software-product.software-product"].map((d) => d.slug))) console.log(slug);
 ' < "$BACKUP_DIR/content-export.json" | while IFS= read -r slug; do
-  test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/software/$slug")" = 404 || { echo "still served: /software/$slug" >&2; exit 1; }
+  test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$SITE/software/$slug")" = 404 || { echo "still served: /software/$slug" >&2; exit 1; }
 done
-if curl -fsS "$SITE/sitemap.xml" | grep -q '/software/'; then echo "sitemap still lists products" >&2; exit 1; fi
+curl -fsS --max-time 15 "$SITE/sitemap.xml" > "$BACKUP_DIR/sitemap-after.xml"
+if grep -q '/software/' "$BACKUP_DIR/sitemap-after.xml"; then echo "sitemap still lists products" >&2; exit 1; fi
 echo "P8C block 12 OK"
 )
 ```
 
 بعدها:
 1. افتح الموقع على الهاتف وسطح المكتب وفي الوضعين الفاتح والداكن.
-2. أعد تشغيل خدمة `cms`، وتأكد أن Audit ما زال يعطي `rows: 0`.
+2. تحقق من بقاء الكتالوج فارغًا بعد إعادة تشغيل CMS المقررة للإصدار. بعد ترقية الصورة استخدم فحص القراءة للحاوية الحالية في دليل الإطلاق الموحد.
 3. احذف بيئة الاستعادة وملفات الأسرار المؤقتة:
 
 ```bash
 (
 set -Eeuo pipefail
 source "$HOME/.p8c-session.sh"
-docker rm -f -v p8c-restore-cms p8c-restore-db
+for name in p8c-restore-cms p8c-restore-db; do
+  test "$(docker inspect -f '{{ index .Config.Labels "ly.alphabeta.restore" }}' "$name")" = "$BACKUP_DIR"
+done
+test "$(docker network inspect -f '{{ index .Labels "ly.alphabeta.restore" }}' "$RESTORE_NET")" = "$BACKUP_DIR"
+docker rm -f p8c-restore-cms p8c-restore-db
 docker network rm "$RESTORE_NET"
 rm -f -- "$BACKUP_DIR/restore-db.env" "$BACKUP_DIR/restore-cms.env" "$BACKUP_DIR/maint.env"
 rm -rf -- "$BACKUP_DIR/restore-uploads"

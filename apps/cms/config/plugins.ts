@@ -6,7 +6,7 @@ export default ({ env }: { env: (k: string, d?: string) => string }) => ({
   upload: {
     config: {
       provider: "local",
-      providerOptions: { sizeLimit: 50 * 1024 * 1024 },
+      sizeLimit: 50 * 1024 * 1024,
       actionOptions: { upload: {}, uploadStream: {}, delete: {} },
     },
   },

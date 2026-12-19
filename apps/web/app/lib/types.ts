@@ -21,6 +21,7 @@ export interface StrapiImage {
   alternativeText: string | null;
   width: number;
   height: number;
+  formats?: Record<string, { url: string; width: number; height: number }> | null;
 }
 
 export interface SiteSetting {

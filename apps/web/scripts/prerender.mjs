@@ -179,8 +179,10 @@ for (const { route, expect, product } of routes) {
   if (!/<h1[\s>]/.test(result.html)) fail(`${route}: rendered markup has no <h1>`);
   if (expect && !result.html.includes(escText(expect))) fail(`${route}: product name "${expect}" missing from markup`);
 
-  let html = template.replace('<div id="root"></div>', `<div id="root" data-prerendered="">${result.html}</div>`);
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(result.seo.title)}</title>\n    ${headTags(route, result.seo)}`);
+  const cmsSnapshot = JSON.stringify(result.cmsReads).replace(/</g, "\\u003c");
+  let html = template.replace('<div id="root"></div>', () =>
+    `<div id="root" data-prerendered="">${result.html}</div><script type="application/json" id="cms-snapshot">${cmsSnapshot}</script>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escText(result.seo.title)}</title>\n    ${headTags(route, result.seo)}`);
   pages.push({ route, file: join(distDir, route === "/" ? "home.html" : `${route.slice(1)}.html`), html });
   report.push({ route, bytes: Buffer.byteLength(html), title: result.seo.title, cmsRequests: result.fetches.length });
   if (product) {

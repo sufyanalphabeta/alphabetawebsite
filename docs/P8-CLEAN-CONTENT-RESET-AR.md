@@ -108,7 +108,7 @@ mkdir -m 700 -- "$BACKUP_DIR"
   echo 'RMAINT=(docker run --rm --pull never --network "$RESTORE_NET" --env-file "$BACKUP_DIR/restore-cms.env" -v "$PWD/apps/cms/maintenance:/maintenance:ro" --entrypoint node "$CMS_IMAGE_ID" /maintenance/content-reset.cjs)'
 } > "$HOME/.p8c-session.sh"
 chmod 600 "$HOME/.p8c-session.sh"
-docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$CMS_CID" | grep -Ev '^(SMTP_|EMAIL_)' | grep . > "$BACKUP_DIR/maint.env"
+docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$CMS_CID" | awk 'NF && !/^(SMTP_|EMAIL_)/' > "$BACKUP_DIR/maint.env"
 git rev-parse HEAD > "$BACKUP_DIR/source.txt"
 sha256sum apps/cms/maintenance/*.cjs > "$BACKUP_DIR/tool.sha256"
 docker inspect -f '{{.Image}}' "$("${DC[@]}" ps -q web)" > "$BACKUP_DIR/web-before.txt"
@@ -144,7 +144,7 @@ echo "P8C block 1b OK"
 set -Eeuo pipefail
 source "$HOME/.p8c-session.sh"
 (cd "$BACKUP_DIR" && sha256sum -c sha256.txt)
-"${DC[@]}" exec -T db pg_restore -l < "$BACKUP_DIR/postgres.dump" | grep -q 'TABLE DATA public software_products'
+"${DC[@]}" exec -T db pg_restore -l < "$BACKUP_DIR/postgres.dump" | awk '/TABLE DATA public software_products/ { found=1 } END { exit !found }'
 tar -tzf "$BACKUP_DIR/strapi-uploads.tar.gz" > /dev/null
 node -e '
 const r = JSON.parse(require("fs").readFileSync(0));
@@ -169,7 +169,7 @@ umask 077
 source "$HOME/.p8c-session.sh"
 test -z "$(docker ps -aq --filter name=p8c-restore-)"
 if docker network inspect "$RESTORE_NET" > /dev/null 2>&1; then echo "network $RESTORE_NET exists" >&2; exit 1; fi
-rnd() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
+rnd() { openssl rand -hex 24; }
 DB_PASS=$(rnd)
 printf 'POSTGRES_USER=restore\nPOSTGRES_DB=p8c_restore\nPOSTGRES_PASSWORD=%s\n' "$DB_PASS" > "$BACKUP_DIR/restore-db.env"
 {
@@ -390,7 +390,8 @@ for (const slug of new Set(r.documents["api::software-product.software-product"]
 ' < "$BACKUP_DIR/content-export.json" | while IFS= read -r slug; do
   test "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/software/$slug")" = 404 || { echo "still served: /software/$slug" >&2; exit 1; }
 done
-if curl -fsS "$SITE/sitemap.xml" | grep -q '/software/'; then echo "sitemap still lists products" >&2; exit 1; fi
+curl -fsS "$SITE/sitemap.xml" > "$BACKUP_DIR/sitemap-after.xml"
+if grep -q '/software/' "$BACKUP_DIR/sitemap-after.xml"; then echo "sitemap still lists products" >&2; exit 1; fi
 echo "P8C block 12 OK"
 )
 ```

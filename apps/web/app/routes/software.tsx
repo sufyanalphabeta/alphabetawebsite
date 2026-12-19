@@ -3,7 +3,8 @@ import { EditorialHeroMedia } from "~/components/EditorialContent";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, MonitorCheck } from "lucide-react";
-import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getCollection } from "~/lib/strapi";
+import { responsiveMedia } from "~/lib/responsive-media";
 import { useSeo } from "~/lib/seo";
 import { Badge, Card, Container, cx, EmptyState } from "~/components/ui";
 import type { SoftwareProduct } from "~/lib/types";
@@ -33,12 +34,12 @@ function ProductCard({ product }: { product: SoftwareProduct }) {
   return (
     <Link to="/software/$slug" params={{ slug: product.slug }} className="ab-software-card-link group">
       <Card className={cx("ab-software-card", product.is_featured && "is-featured")}>
-        {image?.url && <div className="ab-software-card-art"><img src={mediaUrl(image.url) ?? undefined} alt={image.alternativeText ?? ""} width={image.width} height={image.height} loading="lazy" /></div>}
+        {image?.url && <div className="ab-software-card-art"><img {...responsiveMedia(image, "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px")} alt={image.alternativeText ?? ""} loading="lazy" /></div>}
         <div className="ab-software-card-content">
           <div className="flex items-start gap-3">
             <span className="ab-software-logo">
               {product.logo ? (
-                <img src={mediaUrl(product.logo.url) ?? ""} alt="" className="h-full w-full object-contain p-1" />
+                <img {...responsiveMedia(product.logo, "48px")} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
               ) : (
                 <MonitorCheck size={21} aria-hidden="true" />
               )}

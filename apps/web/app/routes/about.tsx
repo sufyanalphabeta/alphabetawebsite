@@ -1,5 +1,5 @@
+import { responsiveMedia } from "~/lib/responsive-media";
 import { EditorialText } from "~/components/EditorialContent";
-import { mediaUrl } from "~/lib/strapi";
 import { createFileRoute } from "@tanstack/react-router";
 import { Compass, Target } from "lucide-react";
 import { getSingle } from "~/lib/strapi";
@@ -31,7 +31,7 @@ function AboutPage() {
       />
 
       <Container className="max-w-4xl py-14">
-        {profile?.hero_image?.url && <img src={mediaUrl(profile.hero_image.url) ?? undefined} alt={profile.hero_image.alternativeText ?? ""} className="mb-8 max-h-72 rounded-xl object-contain" />}
+        {profile?.hero_image?.url && <img {...responsiveMedia(profile.hero_image, "(max-width: 640px) 92vw, 640px")} alt={profile.hero_image.alternativeText ?? ""} className="mb-8 max-h-72 rounded-xl object-contain" />}
         <EditorialText body={profile?.about_ar} />
         <EditorialText body={profile?.values_ar} />
         {/* Stats */}

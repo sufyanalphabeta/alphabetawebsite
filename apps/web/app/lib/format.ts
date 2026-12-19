@@ -8,7 +8,7 @@ export function formatFileSize(sizeKb: number | null | undefined): string | null
 export function formatDate(iso: string | null | undefined): string | null {
   if (!iso) return null;
   try {
-    return new Intl.DateTimeFormat("ar-LY", { year: "numeric", month: "long", day: "numeric" }).format(new Date(iso));
+    return new Intl.DateTimeFormat("ar-LY", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" }).format(new Date(iso));
   } catch {
     return iso;
   }

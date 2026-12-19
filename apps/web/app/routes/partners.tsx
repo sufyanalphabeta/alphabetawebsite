@@ -1,6 +1,7 @@
+import { responsiveMedia } from "~/lib/responsive-media";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, Handshake } from "lucide-react";
-import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getCollection } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
 import { Badge, Card, Container, EmptyState, PageHero, SectionHeading } from "~/components/ui";
 import type { Partner, PartnerType } from "~/lib/types";
@@ -31,7 +32,7 @@ function PartnerCard({ partner }: { partner: Partner }) {
       <div className="flex items-center gap-4">
         <span className="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-50">
           {partner.logo ? (
-            <img src={mediaUrl(partner.logo.url) ?? ""} alt={`شعار ${partner.name_ar}`} className="h-full w-full object-cover" />
+            <img {...responsiveMedia(partner.logo, "56px")} loading="lazy" alt={`شعار ${partner.name_ar}`} className="h-full w-full object-cover" />
           ) : (
             <Handshake size={22} className="text-primary-600" />
           )}

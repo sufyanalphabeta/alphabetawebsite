@@ -1,6 +1,7 @@
+import { responsiveMedia } from "~/lib/responsive-media";
 import { createFileRoute } from "@tanstack/react-router";
 import { Factory } from "lucide-react";
-import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getCollection } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
 import { Card, Container, EmptyState, PageHero } from "~/components/ui";
 import type { Industry } from "~/lib/types";
@@ -41,7 +42,7 @@ function IndustriesPage() {
               <Card key={industry.id} className="p-6 text-center">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50">
                   {industry.icon_image?.url
-                    ? <img className="h-8 w-8 object-contain" alt="" src={mediaUrl(industry.icon_image.url) ?? undefined} />
+                    ? <img className="h-8 w-8 object-contain" alt="" {...responsiveMedia(industry.icon_image, "32px")} loading="lazy" />
                     : <Factory size={22} className="text-primary-600" />}
                 </span>
                 <h2 className="mt-3 font-bold text-primary-900">{industry.name_ar}</h2>

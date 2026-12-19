@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Building2, Factory, HeartPulse, Landmark, Layers3, Store, Utensils } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
+import { responsiveMedia } from "~/lib/responsive-media";
 import { useSeo } from "~/lib/seo";
 import { Container, LinkButton, Reveal, cx } from "~/components/ui";
 import type { FaqItem, Industry, Service, SoftwareProduct, StrapiImage } from "~/lib/types";
@@ -53,8 +54,8 @@ function ProductVisual({ product, priority = false }: { product: HomeProduct; pr
   if (image && imageSrc && !mediaFailed) {
     return (
       <div className="d06-product-visual">
-        <img src={imageSrc} alt={image.alternativeText || `واجهة ${product.name_ar}`}
-          width={image.width} height={image.height} loading={priority ? "eager" : "lazy"}
+        <img {...responsiveMedia(image, "(max-width: 640px) 92vw, 600px")} alt={image.alternativeText || `واجهة ${product.name_ar}`}
+          loading={priority ? "eager" : "lazy"}
           onError={() => setMediaFailed(true)} />
       </div>
     );

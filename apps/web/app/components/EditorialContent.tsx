@@ -1,4 +1,5 @@
 import { editorialHref, useEditorial, type EditorialHero, type EditorialLink } from "~/lib/editorial";
+import { responsiveMedia } from "~/lib/responsive-media";
 import { mediaUrl } from "~/lib/strapi";
 import type { ReactNode } from "react";
 
@@ -10,10 +11,9 @@ export function EditorialAnchor({ link, className }: { link: EditorialLink; clas
 
 export function EditorialHeroMedia({ hero }: { hero?: EditorialHero | null }) {
   if (!hero) return null;
-  const image = mediaUrl(hero.image?.url);
   const video = editorialHref(hero.video_url);
   return <>
-    {image && <img className="my-5 max-h-72 max-w-full rounded-xl object-contain" src={image} alt={hero.image?.alternativeText ?? ""} width={hero.image?.width} height={hero.image?.height} />}
+    {hero.image?.url && <img className="my-5 max-h-72 max-w-full rounded-xl object-contain" {...responsiveMedia(hero.image, "(max-width: 640px) 92vw, 640px")} alt={hero.image.alternativeText ?? ""} />}
     <div className="flex flex-wrap gap-4">
       <EditorialAnchor link={{ label_ar: hero.cta_primary_label_ar, url: hero.cta_primary_url }} className="ab-button ab-button-primary" />
       <EditorialAnchor link={{ label_ar: hero.cta_secondary_label_ar, url: hero.cta_secondary_url }} className="d06-text-link" />
@@ -75,7 +75,7 @@ export function EditorialSections() {
     } else if (block.__component === "sections.features-grid" && block.features?.some((item) => item.title_ar)) {
       content = <div className="grid gap-5 sm:grid-cols-2">
         {block.features.filter((item) => item.title_ar).map((item) => <article key={item.id} className="ab-card p-5">
-          {item.image?.url && <img src={mediaUrl(item.image.url) ?? undefined} alt={item.image.alternativeText ?? ""} loading="lazy" />}
+          {item.image?.url && <img {...responsiveMedia(item.image, "(max-width: 640px) 92vw, 400px")} alt={item.image.alternativeText ?? ""} loading="lazy" />}
           <h3 className="font-bold">{item.title_ar}</h3><EditorialText body={item.body_ar} />
         </article>)}
       </div>;
@@ -85,12 +85,12 @@ export function EditorialSections() {
       </dl>;
     } else if (block.__component === "sections.partners-logos" && block.logos?.some((logo) => logo.url)) {
       content = <div className="flex flex-wrap gap-6">{block.logos.filter((logo) => logo.url).map((logo) => (
-        <img key={logo.id} className="h-16 max-w-32 object-contain" src={mediaUrl(logo.url) ?? undefined} alt={logo.alternativeText ?? ""} loading="lazy" />
+        <img key={logo.id} className="h-16 max-w-32 object-contain" {...responsiveMedia(logo, "128px")} alt={logo.alternativeText ?? ""} loading="lazy" />
       ))}</div>;
     } else if (block.__component === "sections.testimonials-block" && block.items?.some((item) => item.quote_ar && item.author_name)) {
       content = <div className="grid gap-5 sm:grid-cols-2">{block.items.filter((item) => item.quote_ar && item.author_name).map((item) => (
         <figure key={item.id} className="ab-card p-5">
-          {item.author_photo?.url && <img className="h-12 w-12 rounded-full object-cover" src={mediaUrl(item.author_photo.url) ?? undefined} alt="" loading="lazy" />}
+          {item.author_photo?.url && <img className="h-12 w-12 rounded-full object-cover" {...responsiveMedia(item.author_photo, "48px")} alt="" loading="lazy" />}
           <blockquote>{item.quote_ar}</blockquote>
           <figcaption>{[item.author_name, item.author_title, item.author_company].filter(Boolean).join(" — ")}</figcaption>
         </figure>

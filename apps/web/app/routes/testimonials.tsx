@@ -1,6 +1,7 @@
+import { responsiveMedia } from "~/lib/responsive-media";
 import { createFileRoute } from "@tanstack/react-router";
 import { Quote } from "lucide-react";
-import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getCollection } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
 import { Card, Container, EmptyState, PageHero, Stars } from "~/components/ui";
 import type { Testimonial } from "~/lib/types";
@@ -51,7 +52,7 @@ function TestimonialsPage() {
                 <footer className="mt-6 flex items-center gap-3.5 border-t border-slate-100 pt-5">
                   <span className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary-50">
                     {t.image && (
-                      <img src={mediaUrl(t.image.url) ?? ""} alt={t.customer_name_ar} className="h-full w-full object-cover" />
+                      <img {...responsiveMedia(t.image, "56px")} loading="lazy" alt={t.customer_name_ar} className="h-full w-full object-cover" />
                     )}
                   </span>
                   <div>

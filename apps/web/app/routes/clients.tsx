@@ -1,6 +1,7 @@
+import { responsiveMedia } from "~/lib/responsive-media";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, MapPin } from "lucide-react";
-import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getCollection } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
 import { Badge, Card, Container, EmptyState, PageHero } from "~/components/ui";
 import type { Client } from "~/lib/types";
@@ -42,7 +43,7 @@ function ClientsPage() {
             {clients.map((c) => (
               <span key={c.id} className="flex items-center gap-2.5 opacity-80">
                 {c.logo ? (
-                  <img src={mediaUrl(c.logo.url) ?? ""} alt={c.name_ar} className="h-10 w-10 rounded-lg object-cover" />
+                  <img {...responsiveMedia(c.logo, "40px")} loading="lazy" alt={c.name_ar} className="h-10 w-10 rounded-lg object-cover" />
                 ) : (
                   <Building2 size={22} className="text-heroink-300" />
                 )}
@@ -63,7 +64,7 @@ function ClientsPage() {
                 <div className="flex items-center gap-4">
                   <span className="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-50">
                     {client.logo ? (
-                      <img src={mediaUrl(client.logo.url) ?? ""} alt={`شعار ${client.name_ar}`} className="h-full w-full object-cover" />
+                      <img {...responsiveMedia(client.logo, "56px")} loading="lazy" alt={`شعار ${client.name_ar}`} className="h-full w-full object-cover" />
                     ) : (
                       <Building2 size={22} className="text-primary-600" />
                     )}

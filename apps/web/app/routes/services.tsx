@@ -1,7 +1,8 @@
+import { responsiveMedia } from "~/lib/responsive-media";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
-import { getCollection, mediaUrl } from "~/lib/strapi";
+import { getCollection } from "~/lib/strapi";
 import { EditorialText } from "~/components/EditorialContent";
 import { useSeo } from "~/lib/seo";
 import { Badge, Card, Container, CorporatePageHero, EmptyState } from "~/components/ui";
@@ -79,7 +80,7 @@ function ServicesPage() {
               <Card key={service.id} className="ab-card p-6 sm:p-7">
                 <div className="flex items-start justify-between gap-3">
                   {service.icon_image?.url
-                    ? <img className="h-8 w-8 object-contain" alt="" src={mediaUrl(service.icon_image.url) ?? undefined} />
+                    ? <img className="h-8 w-8 object-contain" alt="" {...responsiveMedia(service.icon_image, "32px")} loading="lazy" />
                     : <CheckCircle2 size={23} className="ab-service-check" />}
                   {service.is_featured && <Badge tone="primary" className="ab-service-badge">خدمة رئيسية</Badge>}
                 </div>

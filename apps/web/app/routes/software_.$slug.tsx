@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
+import { responsiveMedia } from "~/lib/responsive-media";
 import { useSeo } from "~/lib/seo";
 import { formatFileSize, formatDate, LANGUAGE_LABEL, fileExtBadge } from "~/lib/format";
 import { Badge, BrowserFrame, buttonClass, Card, Container, cx, LinkButton, Reveal, SectionHeading } from "~/components/ui";
@@ -128,6 +129,18 @@ const SUBNAV: Array<{ id: string; label: string }> = [
   { id: "faq",       label: "الأسئلة" },
 ];
 
+function ExternalPlayer({ src, title, thumbnail }: { src: string; title: string; thumbnail: import("~/lib/types").StrapiImage | null }) {
+  const [playing, setPlaying] = useState(false);
+  return playing ? (
+    <iframe src={src} title={title} className="aspect-video w-full border-0" allow="encrypted-media; picture-in-picture" allowFullScreen />
+  ) : (
+    <button type="button" onClick={() => setPlaying(true)} aria-label={`تشغيل ${title}`} className="relative grid aspect-video w-full place-items-center bg-black text-white">
+      {thumbnail?.url && <img {...responsiveMedia(thumbnail, "(max-width: 768px) 92vw, 400px")} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      <span aria-hidden="true" className="relative rounded-full bg-black/75 px-5 py-3">&#x25B6;</span>
+    </button>
+  );
+}
+
 function videoEmbedUrl(video: VideoItem): string | null {
   if (video.provider === "internal") return mediaUrl(video.video_file?.url);
   if (!video.url) return null;
@@ -172,7 +185,7 @@ function GallerySection({ product }: { product: SoftwareProductDetail }) {
             >
               <BrowserFrame url={`${product.slug}.alphabeta.ly`}>
                 <img
-                  src={mediaUrl(shot.url) ?? ""}
+                  {...responsiveMedia(shot, "(max-width: 640px) 90vw, 320px")}
                   alt={shot.alternativeText ?? `${product.name_ar} — صورة ${i + 1}`}
                   className="h-44 w-full cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   loading="lazy"
@@ -318,7 +331,7 @@ function ProductDetailPage() {
               <div className="flex items-center gap-4">
                 <span className="ab-product-logo">
                   {product.logo ? (
-                    <img src={mediaUrl(product.logo.url) ?? ""} alt={`شعار ${product.name_ar}`} />
+                    <img {...responsiveMedia(product.logo, "56px")} alt={`شعار ${product.name_ar}`} />
                   ) : (
                     <MonitorCheck size={30} aria-hidden="true" />
                   )}
@@ -355,7 +368,7 @@ function ProductDetailPage() {
               <figure className="ab-product-art">
                 <div className="ab-product-art-grid" aria-hidden="true" />
                 <img
-                  src={productImageSrc ?? ""}
+                  {...(productImage ? responsiveMedia(productImage, "(max-width: 768px) 92vw, 560px") : {})}
                   sizes={!hasProductImage ? "(min-width: 1024px) 25rem, 90vw" : undefined}
                   alt={productImage?.alternativeText ?? product.name_ar}
                   width={productImage?.width}
@@ -505,11 +518,11 @@ function ProductDetailPage() {
                 return (
                   <Card key={video.id} className="overflow-hidden">
                     {video.provider === "internal" ? (
-                      <video controls poster={mediaUrl(video.thumbnail?.url) ?? undefined} className="aspect-video w-full">
+                      <video controls preload="none" poster={mediaUrl(video.thumbnail?.url) ?? undefined} className="aspect-video w-full">
                         <source src={src} />
                       </video>
                     ) : (
-                      <iframe src={src} title={video.title_ar ?? "فيديو"} className="aspect-video w-full border-0" allowFullScreen />
+                      <ExternalPlayer src={src} title={video.title_ar ?? video.title_en ?? "فيديو"} thumbnail={video.thumbnail} />
                     )}
                     {(video.title_ar || video.title_en) && (
                       <p className="px-4 py-3 text-sm font-medium text-primary-900">{video.title_ar ?? video.title_en}</p>
@@ -576,7 +589,7 @@ function ProductDetailPage() {
                       className="flex items-center gap-3 rounded-xl border border-slate-200 bg-card px-4 py-2.5 shadow-card transition-shadow hover:shadow-card-hover"
                     >
                       {client.logo && (
-                        <img src={mediaUrl(client.logo.url) ?? ""} alt="" className="h-9 w-9 rounded-lg object-cover" />
+                        <img {...responsiveMedia(client.logo, "36px")} loading="lazy" alt="" className="h-9 w-9 rounded-lg object-cover" />
                       )}
                       <span>
                         <span className="block text-sm font-bold text-primary-900">{client.name_ar}</span>
@@ -713,7 +726,7 @@ function ProductDetailPage() {
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary-50">
                         {rp.logo ? (
-                          <img src={mediaUrl(rp.logo.url) ?? ""} alt="" className="h-full w-full object-cover" />
+                          <img {...responsiveMedia(rp.logo, "48px")} loading="lazy" alt="" className="h-full w-full object-cover" />
                         ) : (
                           <MonitorCheck size={18} className="text-primary-600" />
                         )}

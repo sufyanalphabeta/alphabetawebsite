@@ -100,10 +100,8 @@ async function fetchEditorial() {
   return { pages: pages ?? [], setting, header, footer, seo, unavailable };
 }
 
-let buildEditorial: ReturnType<typeof fetchEditorial> | undefined;
 export function loadEditorial() {
-  if (!import.meta.env.SSR) return fetchEditorial();
-  return buildEditorial ??= fetchEditorial();
+  return fetchEditorial();
 }
 
 export const EditorialContext = createContext<Awaited<ReturnType<typeof loadEditorial>> | null>(null);

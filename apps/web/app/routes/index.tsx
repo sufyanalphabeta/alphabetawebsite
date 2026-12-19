@@ -5,7 +5,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Building2, Factory, HeartPulse, Landmark, Layers3, Store, Utensils } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
 import { useSeo } from "~/lib/seo";
-import { getAuthenticProductScreenshots } from "~/lib/software-media";
 import { Container, LinkButton, Reveal, cx } from "~/components/ui";
 import type { FaqItem, Industry, Service, SoftwareProduct, StrapiImage } from "~/lib/types";
 
@@ -49,7 +48,7 @@ export const Route = createFileRoute("/")({
 const INDUSTRY_ICONS = [Store, HeartPulse, Landmark, Building2, Factory, Utensils] as const;
 function ProductVisual({ product, priority = false }: { product: HomeProduct; priority?: boolean }) {
   const [mediaFailed, setMediaFailed] = useState(false);
-  const image = product.main_image ?? getAuthenticProductScreenshots(product.slug, product.screenshots)[0] ?? null;
+  const image = product.main_image ?? product.screenshots?.[0] ?? null;
   const imageSrc = image ? mediaUrl(image.url) : null;
   if (image && imageSrc && !mediaFailed) {
     return (

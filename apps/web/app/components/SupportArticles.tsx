@@ -76,7 +76,8 @@ export function SupportArticles({ articles, lockedCategorySlug }: SupportArticle
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState message="لا توجد مقالات مطابقة" />
+        <EmptyState message={articles.some((a) => !lockedCategorySlug || a.category?.slug === lockedCategorySlug)
+          ? "لا توجد مقالات مطابقة" : "لا توجد مقالات منشورة حاليًا."} />
       ) : (
         <div className="space-y-3">
           {filtered.map((a) => (

@@ -40,9 +40,6 @@ function RootLayout() {
     return () => { icon.href = original; };
   }, [favicon]);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  if (pathname === "/design-lab" && import.meta.env.DEV) {
-    return <Outlet />;
-  }
   return (
     <EditorialContext.Provider value={editorial}>
       <div dir="rtl" lang="ar" className="flex min-h-screen flex-col">

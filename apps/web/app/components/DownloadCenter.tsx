@@ -85,7 +85,8 @@ export function DownloadCenter({ items, lockedCategorySlug }: DownloadCenterProp
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState message="لا توجد ملفات مطابقة" />
+        <EmptyState message={items.some((item) => !lockedCategorySlug || item.category?.slug === lockedCategorySlug)
+          ? "لا توجد ملفات مطابقة" : "لا توجد ملفات منشورة حاليًا."} />
       ) : (
         <div className="space-y-3">
           {filtered.map((item) => {

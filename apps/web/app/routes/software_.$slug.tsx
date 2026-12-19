@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { getCollection, mediaUrl } from "~/lib/strapi";
-import { getAuthenticProductScreenshots } from "~/lib/software-media";
 import { useSeo } from "~/lib/seo";
 import { formatFileSize, formatDate, LANGUAGE_LABEL, fileExtBadge } from "~/lib/format";
 import { Badge, BrowserFrame, buttonClass, Card, Container, cx, LinkButton, Reveal, SectionHeading } from "~/components/ui";
@@ -77,9 +76,8 @@ export const Route = createFileRoute("/software_/$slug")({
       }),
     ]);
 
-    const screenshots = getAuthenticProductScreenshots(product.slug, product.screenshots);
     return {
-      product: { ...product, screenshots },
+      product,
       downloadItems: downloads.status === "fulfilled" ? downloads.value.data : [],
       supportArticles: articles.status === "fulfilled" ? articles.value.data : [],
       unavailable: downloads.status === "rejected" || articles.status === "rejected",

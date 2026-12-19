@@ -139,22 +139,51 @@ check_assets() {
   printf '%s\n' "$assets" | grep -q '\.css$' || return 1
   for asset in $assets; do inside "$1" "$asset" >/dev/null || return 1; done
 }
+candidate_status() {
+  docker exec "$1" wget -S -T 4 -O /dev/null "http://127.0.0.1:3000$2" > "$scratch/headers" 2>&1 || true
+  awk '$1 ~ /^HTTP\/[0-9.]+$/ && $2 ~ /^[0-9][0-9][0-9]$/ {status=$2} END {print status}' "$scratch/headers"
+}
 check_candidate() {
-  local slug pages body status
+  local slug pages listed body
   check_assets "$1" || return 1
   body=$(inside "$1" /software) || return 1
   [[ "$body" == *data-prerendered* && "$body" == *'<h1'* ]] || return 1
-  pages=$(docker exec "$1" ls "$WEB_ROOT/software" | sed -n 's/\.html$//p') || return 1
-  [ -n "$pages" ] || return 1
+  body=$(inside "$1" /sitemap.xml) || return 1
+  # Validate the format emitted by prerender.mjs, including non-product entries.
+  listed=$(node -e '
+    const xml = require("node:fs").readFileSync(0, "utf8").trim();
+    const root = xml.match(/^(?:<\?xml version="1\.0" encoding="UTF-8"\?>\s*)?<urlset(?: xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9")?>\s*([\s\S]*?)\s*<\/urlset>$/);
+    const entry = /<url><loc>([^<>\s]+)<\/loc>(?:<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>)?<\/url>/g;
+    if (!root || root[1].replace(entry, "").trim()) process.exit(1);
+    const paths = new Set();
+    const products = [];
+    for (const [, location] of root[1].matchAll(entry)) {
+      const url = new URL(location);
+      if (!["http:", "https:"].includes(url.protocol) || url.search || url.hash || paths.has(url.pathname)) process.exit(1);
+      paths.add(url.pathname);
+      if (!url.pathname.startsWith("/software/")) continue;
+      const slug = url.pathname.slice("/software/".length);
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) process.exit(1);
+      products.push(slug);
+    }
+    if (!paths.has("/software")) process.exit(1);
+    process.stdout.write(products.join("\n"));
+  ' <<< "$body") || return 1
+  pages=$(docker exec "$1" sh -ec '
+    if [ ! -e "$1" ] && [ ! -L "$1" ]; then exit 0; fi
+    test -d "$1"
+    ls -1 "$1"
+  ' sh "$WEB_ROOT/software" | sed -n 's/\.html$//p') || return 1
+  for slug in $listed; do
+    grep -Fxq -- "$slug" <<< "$pages" || return 1
+  done
+  # Generated noindex pages are intentionally absent from the sitemap.
   for slug in $pages; do
     body=$(inside "$1" "/software/$slug") || return 1
     [[ "$body" == *data-prerendered* && "$body" == *'<h1'* ]] || return 1
   done
-  body=$(inside "$1" /sitemap.xml) || return 1
-  [[ "$body" == *'<urlset'* ]] || return 1
-  docker exec "$1" wget -S -T 4 -O /dev/null http://127.0.0.1:3000/design-lab > "$scratch/headers" 2>&1 || true
-  status=$(awk '/HTTP\// {print $2; exit}' "$scratch/headers")
-  [ "$status" = 404 ]
+  [ "$(candidate_status "$1" /software/__p6_missing_product__)" = 404 ] &&
+    [ "$(candidate_status "$1" /design-lab)" = 404 ]
 }
 verify_primary() {
   local cid=$1 expected=$2
